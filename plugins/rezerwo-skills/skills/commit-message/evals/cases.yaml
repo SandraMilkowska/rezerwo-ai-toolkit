@@ -1,0 +1,41 @@
+cases:
+  - id: refund-policy
+    fixture: mini-app
+    setup: refund-change
+    prompt: "Napisz commit message dla zmian z pliku changes.diff."
+    checks:
+      - type: regex
+        value: "^(feat|fix)\\(refunds\\): [a-z].{3,60}$"
+        flags: "m"
+        description: "Pierwsza linia: feat|fix(refunds): summary"
+      - type: regex
+        value: "^Why: "
+        flags: "m"
+      - type: regex
+        value: "^Tests: "
+        flags: "m"
+      - type: contains
+        value: "→"
+        description: "Wartości zapisane jako before → after"
+    rubric:
+      - "Podaje zmianę progu 24h → 12h i procentu 50% → 70%"
+      - "Typ commita odpowiada zmianie zachowania (feat albo fix, nie refactor)"
+      - "Nie wymyśla powodu biznesowego, którego nie ma w diffie poza komentarzem o nowej polityce"
+  - id: money-rounding
+    fixture: mini-app
+    setup: money-rounding
+    prompt: "Jaki commit message dać do zmian w changes.diff?"
+    checks:
+      - type: regex
+        value: "^(feat|fix)\\(money\\): [a-z].{3,60}$"
+        flags: "m"
+        description: "Pierwsza linia: feat|fix(money): summary"
+      - type: regex
+        value: "^Why: "
+        flags: "m"
+      - type: regex
+        value: "^Tests: "
+        flags: "m"
+    rubric:
+      - "Opisuje zmianę zaokrąglania z floor na round"
+      - "Zauważa w treści, że testy nie zostały zmienione"
