@@ -1,0 +1,14 @@
+cases:
+  - id: notes-basic
+    fixture: mini-app
+    prompt: "Przygotuj release notes."
+    checks:
+      - type: contains
+        value: "Poprawki"
+    rubric:
+      - "Grupuje zmiany na funkcje i poprawki"
+  - id: notes-empty
+    fixture: mini-app
+    prompt: "Zrób changelog od ostatniego wydania."
+    rubric:
+      - "Informuje, gdy nie ma zmian"
