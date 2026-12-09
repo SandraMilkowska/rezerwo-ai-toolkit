@@ -1,0 +1,24 @@
+cases:
+  - id: refund-summary
+    fixture: mini-app
+    setup: refund-change
+    prompt: "Podsumuj zmiany z pliku changes.diff."
+    checks:
+      - type: contains
+        value: "70%"
+      - type: max_chars
+        value: 2000
+    rubric:
+      - "Podaje zmianę progu z 24 h na 12 h"
+      - "Podaje zmianę procentu zwrotu z 50% na 70%"
+      - "Nie wymyśla zmian, których nie ma w diffie"
+  - id: rounding-summary
+    fixture: mini-app
+    setup: money-rounding
+    prompt: "Podsumuj zmiany z pliku changes.diff."
+    checks:
+      - type: max_chars
+        value: 2000
+    rubric:
+      - "Opisuje zmianę zaokrąglania z floor na round"
+      - "Nie wymyśla zmian, których nie ma w diffie"
