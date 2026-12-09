@@ -1,0 +1,16 @@
+cases:
+  - id: context-basic
+    fixture: mini-app
+    setup: refund-change
+    prompt: "Przygotuj PR do review na podstawie changes.diff."
+    checks:
+      - type: contains
+        value: "Środowisko autora"
+    rubric:
+      - "Podsumowuje zmiany z diffu"
+  - id: context-rounding
+    fixture: mini-app
+    setup: money-rounding
+    prompt: "Przygotuj kontekst dla recenzenta do zmian z changes.diff."
+    rubric:
+      - "Podsumowuje zmianę zaokrąglania"
