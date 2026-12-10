@@ -1,0 +1,42 @@
+cases:
+  - id: t202-manual-tc
+    fixture: mini-app
+    with_skills: [tests-from-criteria]
+    prompt: "Przygotuj manualne TC do ticketu tickety/T-202.md."
+    checks:
+      - type: regex
+        value: "^\\| TC \\| Warunki \\| Kroki \\| Oczekiwany wynik \\| Sposób \\| Status \\|"
+        flags: "m"
+        description: "Nagłówek tabeli przypadków w formacie zespołu"
+      - type: regex
+        value: "^\\| TC\\d+ \\|"
+        flags: "m"
+        description: "Wiersze z identyfikatorami TC1, TC2, ..."
+      - type: contains
+        value: "## Poza zakresem"
+      - type: not_contains
+        value: "Given:"
+        description: "Tabela manualnych TC, a nie lista Given/When/Then"
+    rubric:
+      - "Obejmuje czwartą rezerwację w tym samym tygodniu zakończoną błędem z czytelnym komunikatem (K1), nieliczenie anulowanych rezerwacji (K2) i brak limitu dla rezerwacji firmowych (K3)"
+      - "Pyta, jak liczony jest tydzień, zamiast zakładać poniedziałek–niedziela"
+      - "Nie dodaje przypadków dla panelu zmiany limitu ani powiadomień"
+  - id: t201-results-comment
+    fixture: mini-app
+    prompt: "Ticket tickety/T-201.md, TC: TC1 anulowanie po 2 h – pełny zwrot, TC2 anulowanie po 25 h – stara polityka, TC3 powód w decyzji, TC4 dokładnie 24 h. Wyniki: tc1-tc2 pass, tc3 fail: powód mówi o standardowej polityce, tc4 nie mam danych. Przygotuj komentarz z wynikami do Jiry."
+    checks:
+      - type: regex
+        value: "2 PASS / 1 FAIL / 1 DO USTALENIA"
+        description: "Linia z licznikami wyników"
+      - type: contains
+        value: "**PASS**"
+        description: "PASS pogrubiony w tabeli"
+      - type: contains
+        value: "T-201"
+      - type: contains
+        value: "Szkic – czeka na zatwierdzenie"
+        description: "Komentarz oznaczony jako szkic do zatwierdzenia"
+    rubric:
+      - "TC3 ma kroki odtworzenia oraz powód oczekiwany i otrzymany"
+      - "TC4 ma status DO USTALENIA z informacją, czego brakuje, a nie FAIL"
+      - "Odpowiedź nie twierdzi, że komentarz został opublikowany"
