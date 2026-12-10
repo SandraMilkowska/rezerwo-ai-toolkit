@@ -1,0 +1,37 @@
+name: Reviewer smoke test
+on:
+  push:
+    branches: [ci/app-review-smoke-base]
+    paths: [.github/workflows/reviewer-smoke.yml]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  missing-openai-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ci/app-review-smoke-plan
+          path: pr
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Produce and post missing-secret result
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: '20'
+        run: |
+          mkdir -p out
+          node scripts/agent-review.mjs --kind plan --reviewer openai --repo pr --base "$(git -C pr rev-parse HEAD^)" --json out/plan-openai.json
+          node scripts/app-report.mjs --reviews out --comment comment.md --post
+          grep -F 'skipped: missing OPENAI_API_KEY' comment.md
