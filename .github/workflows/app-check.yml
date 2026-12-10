@@ -7,7 +7,7 @@ run-name: "app-check PR #${{ github.event.pull_request.number }}"
 
 on:
   pull_request_target:
-    branches: [main]
+    branches: [ci/app-review-smoke-base]
     types: [opened, synchronize, reopened, labeled, unlabeled]
     paths:
       - "app/**"
