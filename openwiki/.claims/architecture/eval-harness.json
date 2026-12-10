@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c484380af9f8943e7a235e0d52785e98aa498a71c9ae41455575142918bf8c92",
+  "pageVersion": "sha256:78ee01393dfbfec3c605751772ced8d1b40b580e20b6cd500fd687e61f3249c7",
   "claims": [
     {
       "id": "claim_7323666e4ebf4ee2946f092bd9dfc36f",
@@ -41,7 +41,7 @@
           "version": "repo-file-v1:sha256:8b92a74124cb0ea8b1a98899ab2f93580d82ea772377b3e02550973af9cd7329"
         },
         {
-          "resource": "repo://test/ci-scripts.test.mjs#L156-L192",
+          "resource": "repo://test/ci-scripts.test.mjs#L213-L249",
           "version": "repo-lines-v1:sha256:13f7aecf644d8d4bcdb4859eaccf4f7fbdc5366a748663c9c22b5da74a097cb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZTEyY2Y1MjkzY2IwYzVmMmYyYTVlNjAwNjA3MDliOTU1YTk0MjIwNDNlNzRiZDY3YjY2ZTQ1YWNkOTNmZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjNzhjMTFjZjM5OWJmNzE1ZDhjMDBmNGU4Y2U5Y2JjM2Q3OGIxNDFmNmQ0ODIwN2NlYTJhNmVkN2M0ZmI0M2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNzZkMjlmYWE2MmI5YmY2MDQzZTk5YjkyZWUzMjc0YmU0NDk3MWE5ZDljNjE4NDE3NDU2OGZlMjAyZWE3MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwOTA4NjFmMWY0MTY2Y2I5OGFiMGU2OWYzMDNkZjdiMGE0N2RhNzYzNmExNDU0ZWMwMDViYjFmZjI1MTVlNjgifQ"
         }
       ]
@@ -146,7 +146,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -156,7 +156,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/lib/github.mjs",
@@ -191,7 +191,7 @@
           "version": "repo-file-v1:sha256:8a1f7c5725191afc8921857b091918d2e2d1dba8255a84d04e8c32400bddc0a5"
         },
         {
-          "resource": "repo://test/ci-scripts.test.mjs#L156-L192",
+          "resource": "repo://test/ci-scripts.test.mjs#L213-L249",
           "version": "repo-lines-v1:sha256:13f7aecf644d8d4bcdb4859eaccf4f7fbdc5366a748663c9c22b5da74a097cb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZTEyY2Y1MjkzY2IwYzVmMmYyYTVlNjAwNjA3MDliOTU1YTk0MjIwNDNlNzRiZDY3YjY2ZTQ1YWNkOTNmZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjNzhjMTFjZjM5OWJmNzE1ZDhjMDBmNGU4Y2U5Y2JjM2Q3OGIxNDFmNmQ0ODIwN2NlYTJhNmVkN2M0ZmI0M2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNzZkMjlmYWE2MmI5YmY2MDQzZTk5YjkyZWUzMjc0YmU0NDk3MWE5ZDljNjE4NDE3NDU2OGZlMjAyZWE3MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwOTA4NjFmMWY0MTY2Y2I5OGFiMGU2OWYzMDNkZjdiMGE0N2RhNzYzNmExNDU0ZWMwMDViYjFmZjI1MTVlNjgifQ"
         },
         {
@@ -216,11 +216,11 @@
     },
     {
       "id": "claim_2d41154a8820490ab4c4a4225b682590",
-      "statement": "EVAL_MODEL defaults to claude-sonnet-5-5, EVAL_JUDGE_MODEL to claude-haiku-5-5, EVAL_CASE_BUDGET_USD to 0.5 per agent invocation, and EVAL_BUDGET_USD to 2 for the whole run; CI reads EVAL_BUDGET_USD from a repository variable with a default of 2.",
+      "statement": "EVAL_MODEL defaults to claude-sonnet-5-5, EVAL_JUDGE_MODEL to claude-haiku-5-5, EVAL_CASE_BUDGET_USD to 0.5 per agent invocation, and EVAL_BUDGET_USD to 2 for the whole run; the CI eval step reads EVAL_BUDGET_USD and EVAL_CASE_BUDGET_USD from repository variables with the same defaults of 2 and 0.5.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/run-eval.mjs",
@@ -241,7 +241,7 @@
           "version": "repo-file-v1:sha256:8b92a74124cb0ea8b1a98899ab2f93580d82ea772377b3e02550973af9cd7329"
         },
         {
-          "resource": "repo://test/ci-scripts.test.mjs#L156-L192",
+          "resource": "repo://test/ci-scripts.test.mjs#L213-L249",
           "version": "repo-lines-v1:sha256:13f7aecf644d8d4bcdb4859eaccf4f7fbdc5366a748663c9c22b5da74a097cb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZTEyY2Y1MjkzY2IwYzVmMmYyYTVlNjAwNjA3MDliOTU1YTk0MjIwNDNlNzRiZDY3YjY2ZTQ1YWNkOTNmZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjNzhjMTFjZjM5OWJmNzE1ZDhjMDBmNGU4Y2U5Y2JjM2Q3OGIxNDFmNmQ0ODIwN2NlYTJhNmVkN2M0ZmI0M2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNzZkMjlmYWE2MmI5YmY2MDQzZTk5YjkyZWUzMjc0YmU0NDk3MWE5ZDljNjE4NDE3NDU2OGZlMjAyZWE3MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwOTA4NjFmMWY0MTY2Y2I5OGFiMGU2OWYzMDNkZjdiMGE0N2RhNzYzNmExNDU0ZWMwMDViYjFmZjI1MTVlNjgifQ"
         }
       ]
@@ -262,7 +262,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/eval-preflight.mjs",
@@ -315,6 +315,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

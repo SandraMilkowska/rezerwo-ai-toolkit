@@ -6,7 +6,7 @@ tags: [langfuse, tracing, observability, ci, openwiki, opentelemetry]
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-a93685e987641a3295111897
     resource: repo://.github/workflows/app-check.yml
@@ -28,7 +28,7 @@ sources:
     resource: repo://scripts/to-langfuse.mjs
   - id: openwiki-source-17d9a76366a5488b12305668
     resource: repo://test/ci-scripts.test.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 
@@ -49,6 +49,8 @@ The configuration variables are:
 | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Basic-auth credentials. Both must be set; if either is missing, the scripts skip sending. |
 | `LANGFUSE_HOST` | Base URL. The default is `https://cloud.langfuse.com`, and a trailing slash is removed. It is read from the repository variable `vars.LANGFUSE_HOST`. |
 | `GITHUB_TOKEN`, `GITHUB_REPOSITORY` | Only used by the `--pr-closed` scoring mode. `GITHUB_TOKEN` is passed by the workflow; `GITHUB_REPOSITORY` is used both for the API base and for the trace id. |
+| `PR_NUMBER`, `HEAD_REF`, `MERGED` | Set by the `langfuse-pr-closed` workflow and passed to `--pr-closed` as `--pr`, `--head-ref`, and `--merged`. |
+| `GITHUB_RUN_ID`, `GITHUB_RUN_ATTEMPT`, `GITHUB_REF_NAME`, `GITHUB_SHA` | Read only by the OpenWiki preload for the session id and trace metadata. They are not set in the workflow file; they come from the GitHub Actions environment. |
 
 ### When sending is skipped
 
@@ -63,7 +65,7 @@ Two details about the CI send step: it is the last step of the `report` job, and
 ## Components
 
 - **`scripts/to-langfuse.mjs`** is the single CI-side exporter. It has two modes: sending a metrics file (`node scripts/to-langfuse.mjs metrics.json`) and scoring a closed PR (`--pr-closed --pr N --head-ref BRANCH --merged true|false`).
-- **`.github/workflows/langfuse-pr-closed.yml`** runs the scoring mode on `pull_request_target` `closed` events for PRs to `main`, subject to a path filter and a job condition that skips one same-repository case (see below).
+- **`.github/workflows/langfuse-pr-closed.yml`** runs the scoring mode on `pull_request_target` `closed` events for PRs to `main`, `workshop-a`, or `workshop-b`, subject to a path filter and a job condition that skips one same-repository case (see below).
 - **`scripts/openwiki/langfuse-preload.mjs`** is loaded by Node before the OpenWiki generator. It is the only Langfuse integration on the OpenWiki side.
 - **`schemas/metrics.json`** defines the input contract for the metrics file (`schemaVersion` 2). Its description states that the file has one record per workflow run and does not contain raw model responses.
 
@@ -105,19 +107,20 @@ This function is what makes later scoring possible. The scoring mode does not st
 
 ## Merged scoring after PR close
 
-The `langfuse-pr-closed` workflow runs on `pull_request_target` `closed` events for PRs targeting `main`. A path filter applies (`**`, excluding `openwiki/**`, with `openwiki/INSTRUCTIONS.md` included), so a PR that touches only other `openwiki/` files does not trigger it. Its job condition skips PRs whose head repository is the same as the base repository and whose head ref is `openwiki/update`. Fork PRs and PRs from other branches are scored. The job checks out the base SHA, so the scoring script comes from the base branch. It passes `PR_NUMBER`, `HEAD_REF`, and `MERGED` to `to-langfuse.mjs --pr-closed`.
+The `langfuse-pr-closed` workflow runs on `pull_request_target` `closed` events for PRs targeting `main`, `workshop-a`, or `workshop-b`. A path filter applies (`**`, excluding `openwiki/**`, with `openwiki/INSTRUCTIONS.md` included), so a PR that touches only other `openwiki/` files does not trigger it. Its job condition skips PRs whose head repository is the same as the base repository and whose head ref is `openwiki/update`. Fork PRs and PRs from other branches are scored. The job checks out the base SHA, so the scoring script comes from the base branch. It passes `PR_NUMBER`, `HEAD_REF`, and `MERGED` to `to-langfuse.mjs --pr-closed`.
 
-<!-- openwiki: mermaid parse failed and this diagram was converted to a text fence so it does not break rendering. Fix the diagram source and restore the mermaid fence. Parser error: Heuristic: an unescaped angle bracket inside a label breaks rendering; rephrase the label. -->
-```text
+```mermaid
 flowchart TD
-  A["PR to main closed (job skipped for same-repo openwiki/update PRs)"] --> B["Checkout base SHA, run to-langfuse.mjs --pr-closed"]
+  A["PR to main, workshop-a or workshop-b closed (job skipped for same-repo openwiki/update PRs)"] --> B["Checkout base SHA, run to-langfuse.mjs --pr-closed"]
   B --> C{"Both Langfuse keys set?"}
   C -- no --> S["Print skip message, exit 0"]
   C -- yes --> D["List pull_request_target runs for head branch, up to 5 pages per workflow"]
-  D --> E["Keep skill-check and app-check runs titled '<workflow> PR #N'"]
+  D --> E["Keep skill-check and app-check runs whose title is workflow PR #N"]
   E --> F["Recompute trace id for attempts 1 to run_attempt"]
   F --> G["POST /api/public/ingestion with score-create events named merged"]
 ```
+
+The diagram shows the closed-PR scoring path, from the workflow job condition to the `merged` score batch.
 
 The scoring mode works like this:
 

@@ -6,7 +6,7 @@ tags: [skills, workflow, pull-request, skill-check, eval, lint, ci, cost]
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-1307a98427393d045f958ba3
     resource: repo://.github/CODEOWNERS
@@ -36,7 +36,9 @@ sources:
     resource: repo://scripts/run-eval.mjs
   - id: openwiki-source-b0e34df01d3fb0a99df0ea6e
     resource: repo://scripts/security-review.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+  - id: openwiki-source-4ed0041efde0dbb9c8e4d560
+    resource: repo://scripts/to-langfuse.mjs
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # Changing a skill: from branch to eval result
@@ -78,7 +80,7 @@ git switch -c skill/<your-name>-<skill-name>
 
 ## 2. Edit the skill
 
-A skill is a directory under `plugins/rezerwo-skills/skills/<name>/` with a `SKILL.md` and an `evals/cases.yaml`. A change to any file under that directory selects the skill for CI. Changes outside skill directories, for example to `scripts/` or `CONTRIBUTING.md`, select no skill: the skill jobs do nothing and the gate passes without checking them.
+A skill is a directory under `plugins/rezerwo-skills/skills/<name>/` with a `SKILL.md` and an `evals/cases.yaml`. A change to any file under that directory selects the skill for CI, provided the directory still exists in the PR head; a PR that deletes a whole skill directory selects nothing for it. Changes outside skill directories, for example to `scripts/` or `CONTRIBUTING.md`, select no skill: the skill jobs do nothing and the gate passes without checking them.
 
 What the linter checks in `SKILL.md`:
 
@@ -134,7 +136,7 @@ The local run uses the lint script from your branch. In CI the lint job runs the
 
 ## 4. Open the pull request and read the gate
 
-The `skill-check` workflow runs for pull requests to `main` on `opened`, `synchronize` and `reopened` events, and a new push cancels the in-flight run for the same PR. It does not listen for `labeled` events and no job reads or removes the `run-eval` label, so the pushes alone decide whether the model steps run.
+The `skill-check` workflow runs for pull requests to `main`, `workshop-a` and `workshop-b` on `opened`, `synchronize` and `reopened` events. A PR that touches only `openwiki/**` paths (other than `openwiki/INSTRUCTIONS.md`) does not start it. A new push cancels the in-flight run for the same PR. It does not listen for `labeled` events and no job reads or removes the `run-eval` label, so the pushes alone decide whether the model steps run.
 
 ```mermaid
 flowchart TD
@@ -159,7 +161,7 @@ The jobs run in this order:
 2. `lint` runs the linter on those directories from the PR head, using the base copy of the script. It is skipped when `count` is 0.
 3. `security` runs a model-based review for each changed skill. It needs `lint`, so it is skipped when lint fails. The reviewer may only use `Read`, `Grep` and `Glob`. Its default budget is 0.3 USD per skill (`SECURITY_BUDGET_USD`) with a 180-second timeout. A verdict of `block` or `error` makes the job fail. A missing verdict is recorded as `error`, never as a pass.
 4. `eval` runs for the same changed skills; see section 5. It never affects the gate.
-5. `report` posts or updates one comment on the PR and uploads `metrics.json`.
+5. `report` runs whatever the lint, security and eval results are. It posts or updates one comment on the PR, uploads `metrics.json`, and sends the metrics to Langfuse when the Langfuse secrets are set. The gate does not depend on `report`, so a Langfuse send error does not change the gate result.
 6. `gate` decides the PR result. It runs with `if: always()`, so a skipped required check cannot count as green.
 
 | Situation | Gate result |
@@ -176,7 +178,7 @@ The gate does not check the fork state of the PR; a fork PR that changes a skill
 
 ## 5. Eval: runs automatically and costs model calls
 
-The `eval` job runs whenever `detect` succeeded and at least one skill changed. It runs `eval-preflight.mjs` without secrets first. Its model step runs only when `security` succeeded, and then it runs one `run-eval.mjs` process per changed skill, one after another:
+The `eval` job runs whenever `detect` succeeded and at least one skill changed. It runs `eval-preflight.mjs` without secrets first. If the preflight rejects any changed skill, its step fails, the model step is skipped, and the reasons appear in the report. Otherwise the model step runs only when `security` succeeded, and then it runs one `run-eval.mjs` process per changed skill, one after another:
 
 - If the base commit already has the skill (`trusted/<skill>/SKILL.md` exists), the run compares the PR version (candidate) with the base version (baseline). The eval columns are labelled `Przed (main)` and `Po (PR)`.
 - If the skill is new, the run compares the skill with and without the skill loaded. The columns are labelled `Bez skilla` and `Ze skillem`.
@@ -227,7 +229,7 @@ Every push that changes a skill reruns security and eval. Batch several changes 
 Merging needs both of these:
 
 - the `gate` check is green, which means lint and security passed on the latest commit;
-- a repository owner has reviewed the change. [CODEOWNERS](../../.github/CODEOWNERS) assigns owner review for `.github/`, `scripts/`, `prompts/`, `schemas/`, `fixtures/`, and `package.json`.
+- a repository owner has reviewed the change. [CODEOWNERS](../../.github/CODEOWNERS) assigns owner review for `.github/`, `.claude/`, `app/.claude/`, `scripts/`, `prompts/`, `schemas/`, `fixtures/`, `package.json` and `package-lock.json`.
 
 The eval section is part of the review input, not a condition. A PR with a worse eval score can still merge if the owner accepts the reason, and a PR with a better score still needs the review.
 

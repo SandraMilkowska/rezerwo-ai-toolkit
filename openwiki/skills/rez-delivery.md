@@ -5,8 +5,10 @@ description: How the rez-delivery skill drives one ticket through plan, plan rev
 tags: [rez-delivery, orchestration, skill-flow, plan-approval, resume-state, git-read-only, evals, with-skills]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
+  - id: openwiki-source-d1c4b6ce804ad3297f49c1aa
+    resource: repo://plugins/rezerwo-skills/skills/pr-description/SKILL.md
   - id: openwiki-source-6ddb6fbd0bc76bc0d381557f
     resource: repo://plugins/rezerwo-skills/skills/rez-delivery/evals/cases.yaml
   - id: openwiki-source-865aac334dc4aa6cf6d70eb0
@@ -17,7 +19,7 @@ sources:
     resource: repo://plugins/rezerwo-skills/skills/rez-plan/SKILL.md
   - id: openwiki-source-b9219e1abc7e176bf422726c
     resource: repo://scripts/run-eval.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # rez-delivery orchestrator skill
@@ -28,29 +30,28 @@ generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
 
 - Identify the ticket and decide where the flow resumes, from the files that already exist in `.plans/`.
 - Invoke each step skill through the `Skill` tool, in this order: `rez-plan`, `rez-plan-review`, the approval checkpoint, `rez-implement`, `rez-implementation-review`, `pr-description`.
-- Collect the code changes after implementation and hand them to the implementation review, so the reviewer does not have to ask the user for a diff.
+- Collect the code changes after implementation and hand them to the implementation review and the PR description, so neither has to ask the user for a diff.
 - Report to the user: file paths per step, both review verdicts, and any step that could not run.
 
 It is not a state store. It writes nothing to `.plans/` itself; the only state is the set of files the step skills leave there and whether the user has said the plan is approved.
 
 ## Flow and checkpoint
 
-<!-- openwiki: mermaid parse failed and this diagram was converted to a text fence so it does not break rendering. Fix the diagram source and restore the mermaid fence. Parser error: Heuristic: a semicolon inside a label breaks rendering; rephrase the label. -->
-```text
+```mermaid
 flowchart TD
-  Start["User names a ticket ID"] --> Find{"Ticket found with Glob **/ID.md outside .plans/?"}
+  Start["User names a ticket ID"] --> Find{"Ticket found by Glob outside the .plans folder"}
   Find -->|no| Stop["Stop and say so"]
-  Find -->|yes| State{"State of .plans/"}
-  State -->|"no ID.md"| S1["Step 1: rez-plan writes ID.md"]
-  State -->|"ID.md, plan not approved"| S2["Step 2: rez-plan-review writes ID-review.md"]
-  State -->|"ID.md, user says it is approved"| S4["Step 4: rez-implement"]
+  Find -->|yes| Resume{"What exists in the .plans folder"}
+  Resume -->|"no ID.md"| S1["Step 1: rez-plan writes ID.md"]
+  Resume -->|"ID.md, not approved"| S2["Step 2: rez-plan-review writes ID-review.md"]
+  Resume -->|"ID.md, user says approved"| S4["Step 4: rez-implement"]
   S1 --> S2
-  S2 --> CP{"Checkpoint: user approves plan?"}
-  CP -->|"asks for changes"| Fix["Update plan, re-run rez-plan-review"]
+  S2 --> CP{"Checkpoint: user approves the plan?"}
+  CP -->|"asks for changes"| Fix["Update plan and re-run rez-plan-review"]
   Fix --> CP
-  CP -->|"no answer yet"| Wait["End turn and wait; no code is written"]
+  CP -->|"no answer yet"| Wait["Turn ends and waits, no code written"]
   CP -->|"approved"| S4
-  S4 --> S5["Step 5: git diff, git status --short, read new files in full"]
+  S4 --> S5["Step 5: git diff and git status, read new files in full"]
   S5 --> S6["Step 6: rez-implementation-review writes ID-impl-review.md"]
   S6 --> S7["Step 7: pr-description, show the text"]
   S7 --> Out["Report files per step and both verdicts"]
@@ -78,6 +79,7 @@ If `ID-review.md` or `ID-impl-review.md` already exists, the resume rules above 
 
 - **Ticket lookup.** Tickets are found with Glob `**/<ID>.md` outside `.plans/`. Ticket folders vary (`tickets/`, `app/tickets/`, `tickety/`), which is why the lookup is by name rather than by path.
 - **Collecting changes (step 5).** The changes are not committed yet. The skill runs `git diff` and `git status --short`, reads every untracked file in full and keeps the result in the conversation. Steps 6 and 7 work from that material. If git cannot run, the skill reads the files named in the output of step 4 instead.
+- **PR description (step 7).** The `pr-description` skill is limited to `Read`, `Grep` and `Glob`, so it cannot run git itself. It asks for `git diff main...HEAD` or a named diff file when none is available, which is why the step 5 material has to stay in the conversation. It writes the description in Polish, following the team format (title with area, then the sections Co się zmienia, Dlaczego, Jak sprawdzić and Ryzyka), and its reply is only the description. The orchestrator shows that text to the user.
 - **Missing skill.** If a step skill is not available, the skill says so and produces that step's output itself in the format the skill would have used.
 - **No work done by the orchestrator.** The rules tell it not to do a step's work itself when a skill exists. Its own output is only the hand-off and the report.
 

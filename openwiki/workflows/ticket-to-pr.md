@@ -5,7 +5,7 @@ description: Step-by-step workflow for taking a Rezerwo ticket (for example REZ-
 tags: [workflow, ticket, pull-request, planning, code-review, skills, rez-delivery, app-check, rezerwo]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-cb46ab4a7a2273b5647010de
     resource: repo://.github/workflows/app-build.yml
@@ -43,11 +43,15 @@ sources:
     resource: repo://scripts/app-report.mjs
   - id: openwiki-source-055d5583f92f94b19fde9794
     resource: repo://scripts/lib/claude.mjs
+  - id: openwiki-source-6577694b83871957502f3e7b
+    resource: repo://scripts/lib/copilot-review.mjs
+  - id: openwiki-source-ed564a477d304253ef0915e4
+    resource: repo://scripts/lib/review-models.mjs
   - id: openwiki-source-5f65992c08f424363e48d3b7
     resource: repo://scripts/lib/sandbox.mjs
   - id: openwiki-source-4ed0041efde0dbb9c8e4d560
     resource: repo://scripts/to-langfuse.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # From ticket to pull request
@@ -162,23 +166,30 @@ Push the branch and open a pull request to `main`. Commit the plan and review fi
 
 Two workflows react to the PR. They are separate, and only `app-check` posts the report comment.
 
-- **`app-build`** ([`app-build.yml`](../../.github/workflows/app-build.yml)) runs on `pull_request` events (`opened`, `synchronize`, `reopened`) to `main` that touch `app/**`. On an Ubuntu runner with .NET `10.x` and Node 22 it runs `bash app/setup.sh all` and then `bash app/check.sh all`. Its permissions are read-only and it passes no secrets, because it executes code from the PR. It has no fork condition, so it also runs for fork PRs. The application's own setup and checks are described in [Rezerwo application](../app/rezerwo-app.md).
-- **`app-check`** ([`app-check.yml`](../../.github/workflows/app-check.yml)) runs on `pull_request_target` events of the same types for PRs to `main` that touch `app/**` or `.plans/**`. Its `detect` job lists the changed files and sets an `app` output (any file under `app/`) and a `plans` output (any top-level `.plans/<name>.md`). It is skipped for a same-repository PR from the `openwiki/update` branch. The jobs that follow are:
-  - `plan-review` runs when `plans` is true. It runs the base copy of `rez-plan-review` on each changed plan whose name looks like a ticket ID (`.plans/REZ-101.md`, `.plans/T-201.md`, `.plans/Z01.md`). Other top-level `.plans` files, such as `README.md` or `REZ-101-review.md`, start the job but produce no model call.
-  - `impl-review` runs only when `app` is true, so a PR that changes only plans gets no implementation review. It reviews the whole base-to-head PR diff, including `.plans/` files, against the plan and ticket, using the base copy of `rez-implementation-review`.
+- **`app-build`** ([`app-build.yml`](../../.github/workflows/app-build.yml)) runs on `pull_request` events (`opened`, `synchronize`, `reopened`) to `main`, `workshop-a` or `workshop-b` that touch `app/**`. On an Ubuntu runner with .NET `10.x` and Node 22 it runs `bash app/setup.sh all` and then `bash app/check.sh all`. Its permissions are read-only and it passes no secrets, because it executes code from the PR. It has no fork condition, so it also runs for fork PRs. The application's own setup and checks are described in [Rezerwo application](../app/rezerwo-app.md).
+- **`app-check`** ([`app-check.yml`](../../.github/workflows/app-check.yml)) runs on `pull_request_target` events (`opened`, `synchronize`, `reopened`, `labeled`, `unlabeled`) for PRs to `main`, `workshop-a` or `workshop-b` that touch `app/**` or `.plans/**`. Its `detect` job checks out the PR head, lists the changed files between base and head, and sets a `kinds` output: `plan` when a top-level `.plans/<name>.md` changed, and `impl` when any file under `app/` changed. It is skipped only for a same-repository PR from the `openwiki/update` branch. The jobs that follow are:
+  - `review` is a matrix over each kind and two reviewers: `claude` (A, Claude Code) and `openai` (B, GitHub Copilot CLI with an OpenAI model). Each job checks out the base commit as `trusted` and the PR head as `pr`, then runs `scripts/agent-review.mjs` from the trusted checkout, so the skill comes from the base. For `plan`, the script reviews each changed plan whose name looks like a ticket ID (`.plans/REZ-101.md`, `.plans/T-201.md`, `.plans/Z01.md`). Other top-level `.plans` files, such as `README.md` or `REZ-101-review.md`, start the job but produce no model call. The `impl` review runs only when `app` changed, so a PR that changes only plans gets no implementation review. It reviews the whole base-to-head PR diff, including `.plans/` files, against the plan and ticket.
   - `report` waits for the `app-build` conclusion through the GitHub API (up to 125 polls about 10 seconds apart; if no result arrives it reports `unavailable`), then posts or updates one PR comment, uploads `metrics.json` as an artifact kept for 30 days, and sends it to Langfuse.
 
-Both workflows cancel an in-progress run for the same PR number when a newer commit is pushed, so only the latest head is checked. The agent reviews in CI are read-only. They run `claude -p --bare` with `Read`, `Grep`, and `Glob` only, in a copy of the PR checkout that has `.claude`, `.github`, and `.mcp.json` removed and that carries deny rules for secrets and host paths. They return JSON that matches a schema instead of writing `.plans/` files, so the verdicts appear in the PR comment and the `plan-review` and `impl-review` artifacts rather than as new review files. The skills and scripts come from the base commit, and the PR code is treated as data that cannot change the verdict. Each review call has a budget of `REVIEW_BUDGET_USD` (default 0.5 USD) and a 10-minute timeout. The trust model is described in [Trust boundaries](../concepts/trust-boundaries.md).
+Both workflows cancel an in-progress run for the same PR number when a newer commit is pushed, so only the latest head is checked. Adding or removing a label also starts `app-check` again, and the `model:*` labels pick the reviewer models (see below).
+
+The agent reviews in CI are read-only. They return JSON that matches [`schemas/review-verdict.json`](../../schemas/review-verdict.json) instead of writing `.plans/` files, so the verdicts appear in the PR comment and in the `<kind>-<reviewer>-review` artifacts (for example `plan-claude-review`, kept for 7 days) rather than as new review files. The skill, the review instructions and the scripts come from the base commit, and the PR code is treated as data that cannot change the verdict. Each review runs in a copy of the PR checkout without `.git`, `node_modules`, symlinks, `.env` files, `.claude`, `.github`, `.copilot` or `.mcp.json`. The `impl` copy also drops any `changes.diff` the PR contains and receives the diff generated from `base...head`.
+
+- The Claude path runs `claude -p --bare` with `Read`, `Grep`, and `Glob` only, and writes a deny-rule settings file into the copy. It has a `REVIEW_BUDGET_USD` budget (default 0.5 USD).
+- The Copilot path exposes only `view`, `grep` and `glob`, denies `shell`, `write` and all URLs, and is capped by `REVIEW_COPILOT_MAX_CREDITS` (default 1 AI credit). If `COPILOT_GITHUB_TOKEN` is missing, its review is recorded as `skipped`.
+- Both paths have a 10-minute timeout. The default models are `REVIEW_MODEL` (`claude-sonnet-5-5`) and `REVIEW_MODEL_2` (`gpt-5.3-codex`). One `model:*` label per reviewer overrides the default: `model:haiku`, `model:sonnet` or `model:opus` for Claude, and `model:gpt-5.3-codex` or `model:gpt-5.4` for Copilot.
+
+The trust model is described in [Trust boundaries](../concepts/trust-boundaries.md).
 
 The report comment is the place to read the outcome. It lists the build result, and for each review its verdict, model, cost and duration, followed by every finding with its severity, location and issue text. Only the counts go into `metrics.json`, so finding text does not reach the metrics artifact or Langfuse.
 
 Nothing in these workflows blocks merge by itself: neither workflow defines a required gate job. A developer should treat a failed `app-build` as a stop sign and read the review comment before asking for a human review.
 
-Fork PRs need one caveat. The review and report jobs of `app-check` have no same-repository condition, and the workflow passes `ANTHROPIC_API_KEY` and the Langfuse keys to them under `pull_request_target`. A fork PR that touches `app/` or `.plans/` therefore also gets agent reviews and the report comment. Treat changes to these conditions as a trust-boundary change.
+Fork PRs need one caveat. The review and report jobs of `app-check` have no same-repository condition, and under `pull_request_target` the workflow passes `ANTHROPIC_API_KEY` to the Claude review, `COPILOT_GITHUB_TOKEN` to the Copilot review, and the Langfuse keys to the report. A fork PR that touches `app/` or `.plans/` therefore also gets agent reviews and the report comment. Treat changes to these conditions as a trust-boundary change.
 
 ## Step 7: Close the PR and score it in Langfuse
 
-When the PR is closed, whether merged or not, [`langfuse-pr-closed.yml`](../../.github/workflows/langfuse-pr-closed.yml) runs the base branch's `scripts/to-langfuse.mjs` with `--pr-closed`. The script finds the `skill-check` and `app-check` runs whose display title matches the PR number and whose branch matches the PR head, and writes a `merged` score of `1` for a merged PR or `0` otherwise to each of their traces. The score id is derived from the trace, so closing the PR again overwrites the score instead of adding another. Without Langfuse keys nothing is sent, and a send error becomes a workflow warning instead of a failure. The metrics this score sits next to are described in [Verdicts and metrics](../concepts/verdicts-and-metrics.md).
+When a PR to `main`, `workshop-a` or `workshop-b` is closed, whether merged or not, [`langfuse-pr-closed.yml`](../../.github/workflows/langfuse-pr-closed.yml) runs the base branch's `scripts/to-langfuse.mjs` with `--pr-closed`. The trigger skips same-repository PRs from `openwiki/update`. The script finds the `skill-check` and `app-check` runs whose display title matches the PR number and whose branch matches the PR head, and writes a `merged` score of `1` for a merged PR or `0` otherwise to each of their traces. The score id is derived from the trace, so closing the PR again overwrites the score instead of adding another. Without Langfuse keys nothing is sent, and a send error becomes a workflow warning instead of a failure. The metrics this score sits next to are described in [Verdicts and metrics](../concepts/verdicts-and-metrics.md).
 
 ## Shortcut: `rez-delivery`
 
@@ -206,7 +217,7 @@ Because the local implementation review reads uncommitted changes and the CI rev
 | Implementation | `rez-implement` | application files under `app/`, tests | Yes |
 | Implementation review | `rez-implementation-review` (or `rez-delivery`) | `.plans/<ID>-impl-review.md` | Yes |
 | PR description | `pr-description` | PR body (text output) | No, pasted in |
-| CI review verdicts | `app-check` agent reviews | PR comment, `plan-review` and `impl-review` artifacts (7 days) | No |
+| CI review verdicts | `app-check` agent reviews | PR comment and `<kind>-<reviewer>-review` artifacts, such as `plan-claude-review` (7 days) | No |
 | CI metrics | `app-check` report | `metrics` artifact (30 days) | No |
 | Langfuse traces and `merged` score | `app-check`, `skill-check`, `langfuse-pr-closed` | Langfuse | No |
 
@@ -234,7 +245,7 @@ This means the branch name and PR title should contain the ticket identifier. A 
 - **Very large diff.** The CI script truncates the diff at 150,000 characters and tells the reviewer in the prompt that only the visible part is available.
 - **Ticket file not found.** The review continues without the ticket and the comment says the ticket was not found.
 - **Plan-only PR.** Only `plan-review` runs; there is no implementation review for a PR that changes no `app/` file.
-- **Budget limit.** Each agent review has a budget (`REVIEW_BUDGET_USD`, default 0.5) and a 10-minute timeout. Costs are reported per review in the comment and in the metrics.
+- **Budget limit.** The Claude review has a budget (`REVIEW_BUDGET_USD`, default 0.5 USD) and the Copilot review is capped by `REVIEW_COPILOT_MAX_CREDITS` (default 1 AI credit). Both have a 10-minute timeout. Costs are reported per review in the comment and in the metrics; Copilot reports premium requests and AI credits instead of USD.
 - **Fork PR.** Agent reviews and the report run for fork PRs as well; see the caveat in Step 6.
 
 ## Workshop checklist

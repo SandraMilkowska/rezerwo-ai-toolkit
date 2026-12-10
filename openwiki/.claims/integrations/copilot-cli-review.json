@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:eb2f9b6dd18cba159fd5e98848fa40a83e8c0c3ecd207aa5ea0e733401554a1b",
+  "claims": [
+    {
+      "id": "claim_064861e33317470ba7aadcc88902ffef",
+      "statement": "The second app-check reviewer is the GitHub Copilot CLI, selected as the `openai` reviewer in agent-review.mjs and run as a matrix entry beside Claude in the app-check review job, with fail-fast disabled.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c9319833d4648b2932b60b3380c69a3",
+      "statement": "The app-check workflow installs @github/copilot pinned to 1.0.124 and passes COPILOT_GITHUB_TOKEN only to the openai matrix entry, while ANTHROPIC_API_KEY is empty for that entry.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        }
+      ]
+    },
+    {
+      "id": "claim_df183a9f5d1c427aad8d23f2ab88efeb",
+      "statement": "When COPILOT_GITHUB_TOKEN is empty, the openai reviewer is skipped before any workspace is prepared or the Copilot CLI is started; the artifact gets verdict skipped, the summary 'skipped: missing COPILOT_GITHUB_TOKEN', and null cost.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9c50cf5a0e747fe85fe52d13dc04290",
+      "statement": "runCopilot starts the copilot CLI headlessly with -p and a prompt combining the review instructions, the task prompt and the inline verdict schema, with no separate system prompt file; the Claude reviewer instead receives the instructions as a system prompt file.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b4ab494bbe143ab8e7af514b77c02bd",
+      "statement": "The Copilot CLI is restricted to read-only capabilities by flags: only the view, grep and glob tools with read permission are available, shell and write are denied, all URLs are denied, built-in MCP servers are disabled, and custom instructions are off.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c6b71da646c40bb8cddf820cac8ce82",
+      "statement": "The Copilot CLI child process receives a minimal environment with PATH, a per-run temporary HOME and COPILOT_HOME, the reviewer token, process spawning disabled, and the temporary home is deleted after the run.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_6ef889607e5d464283a61fbfe3f10658",
+      "statement": "Reviewer B does not receive the Claude deny-rule settings; its read restriction relies on the Copilot CLI tool and permission flags together with the copied, filtered workspace.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        },
+        {
+          "resource": "repo://scripts/lib/sandbox.mjs",
+          "version": "repo-file-v1:sha256:a21c1bff24e6c1532729473086c20cd9b78c4de6de703b34cda723ad8a29344f"
+        }
+      ]
+    },
+    {
+      "id": "claim_0474c083dd3e424fbe0d6b8cc7d46049",
+      "statement": "The workspace copy for both reviewers excludes .git, node_modules, .claude, .github, .copilot, .mcp.json, .env files and symlinks; for implementation reviews the PR's own changes.diff is excluded and the trusted, truncated diff is written in its place.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_d27bd496571142b98ce86d80c2d007d1",
+      "statement": "reviewModel selects the Copilot model from REVIEW_MODEL_2 (default gpt-5.3-codex); the model:gpt-5.3-codex and model:gpt-5.4 labels override it only when exactly one distinct allowed label matches, and other or ambiguous labels fall back to the configured model.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/lib/review-models.mjs",
+          "version": "repo-file-v1:sha256:3c6de9ae24e7d634db210876174616bbdc17a148f245f56e384300b8eea64ca1"
+        },
+        {
+          "resource": "repo://test/ci-scripts.test.mjs",
+          "version": "repo-file-v1:sha256:c7555c6d84b4fc6c3e3fd5c3809aeecc301d5d20e56061ab4fcbba7c1df4681c"
+        }
+      ]
+    },
+    {
+      "id": "claim_e85c28200e1b4c9da6e26aa15ad903e9",
+      "statement": "parseCopilotVerdict reads every balanced JSON object in the CLI stdout, keeps the last one that validates against schemas/review-verdict.json, lowercases verdict and severity values, keeps at most 15 findings, and rejects a candidate when any kept finding has an invalid severity or non-string issue.",
+      "evidence": [
+        {
+          "resource": "repo://schemas/review-verdict.json",
+          "version": "repo-file-v1:sha256:093327997c645635b74d310a8a6ae4fe72a92c56bf4b63ecd6869d66d584cd09"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        },
+        {
+          "resource": "repo://test/ci-scripts.test.mjs",
+          "version": "repo-file-v1:sha256:c7555c6d84b4fc6c3e3fd5c3809aeecc301d5d20e56061ab4fcbba7c1df4681c"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4c34ade799548cf9f0e91670e51b01c",
+      "statement": "Copilot runs that fail produce an error verdict with a subtype: a timeout after 600000 ms kills the child with SIGKILL and gives 'limit czasu', a non-zero exit gives 'błąd Copilot CLI', and stdout without a valid verdict gives 'Copilot nie zwrócił poprawnego werdyktu JSON'; a non-positive REVIEW_COPILOT_MAX_CREDITS stops the run before the CLI starts.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_74300aabb18d4e54853c0b5420f0a2b9",
+      "statement": "REVIEW_COPILOT_MAX_CREDITS (default 1) is passed to the CLI as --max-ai-credits, which caps AI credit spend per Copilot review; Copilot reviews report costUsd as null and report premiumRequests and aiCredits from the file written by --usage-output-file.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_57d729910cc04d0cb35637b330854223",
+      "statement": "The report and Langfuse export use the Copilot premium request and AI credit fields for the openai reviewer, showing them in place of USD cost; to-langfuse sends a generation only for reviewer runs that were not skipped and had at least one turn.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/app-report.mjs",
+          "version": "repo-file-v1:sha256:6e8229e48298575c58ae86767d0736061b4120ea0958a71e23a17d7cc40458ca"
+        },
+        {
+          "resource": "repo://scripts/to-langfuse.mjs",
+          "version": "repo-file-v1:sha256:576092fd449b322c26dfc3ed534137ab37c6f7ec374008d1d4f70cd34127a760"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-10T08:56:57.909Z"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:15e165748cc2c81c907a01c65fa37a84f7935ac51318da9ae64ead868944d8e1",
+  "pageVersion": "sha256:cbb539aa24d361cb62f372dd01876a4b0f63060dc1657d7b034d542d2c54eca8",
   "claims": [
     {
       "id": "claim_9416ff82a27e415fa6296455c178c53d",
@@ -159,10 +159,24 @@
           "version": "repo-lines-v1:sha256:caee68c447cde95ec72907b96c76083fa2a028bfeb55366963395242e4384b95:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYzc2MmM0NDBkYTA1NDAzNzkxMDliNjE1NjRiZjgwOTJiYTBiM2MyYjM4YTAzZjA5NmIxNmRkOGU3OGU4OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYzcyNjFjMTA3NjQ1YTExZDJlYzQ4MDQwNTdkYjhlYTU3Y2U0OTYyMmMxNzNkOWZkMWY0YzRlNzRmZGM3ZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwZGI4OTcyMTU1MzJiNWRkYzBmMTg2YmJmN2U5MzFlOTQzZjU2ZDI1MjI5YWZhNDYxMjU2MDM5OTQzZjVkNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlMGY1MzU2MjBkZjEwYzFlMTU2ODY0ODBlOGYwMjQ3YjU4Yzc0MjQ3N2I1YWVmNTRlZTgzYmRmNzBiOGU4OTYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e6a8e7131497408e8009a7fdc319a858",
+      "statement": "The rez-delivery orchestrator does not hand the step 5 diff only to the implementation review: the pr-description skill (limited to Read, Grep and Glob) cannot run git itself, so it depends on the diff kept in the conversation or on a named diff file; it writes the PR description in Polish in the team format and replies with only the description.",
+      "evidence": [
+        {
+          "resource": "repo://plugins/rezerwo-skills/skills/pr-description/SKILL.md#L1-L56",
+          "version": "repo-lines-v1:sha256:b8d9df39c72c70833d0e4e3e042a27d2dcf02764d1afd25019919d4e02cc30b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MmQ3MTExMDNkNTBhNDM3ODMwYzZmYmNkMDRmYjRiYWI0OWEwZjgyZjZkMjZkMWM3OTFjNmU4NDg4ZGQwOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NmY1NjhkNjZiMDNlNWIxMWZjZWMzOTg0ZGNlNzAyOWQ5NzZkZmExOWRmYWU3MTc0OTU2MThmN2RkOTBmZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://plugins/rezerwo-skills/skills/rez-delivery/SKILL.md#L19-L51",
+          "version": "repo-lines-v1:sha256:43c5b3aa4d3f69c7e46eafc4499fcc99310266853face03fed57812efa281e0f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYWE2YWY3NjQ2ZTllMzQxNDhlNzFkYzA5MzU2MTY4NTJkZWJiYWY1YzAxYWU5NDNjMTZlODgxYTcyYWI2MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNDljOTNhOWJkNmMwMjg5Y2E4N2JmMTIzNDQ4YmVkNDEyM2UzZDcxZDc5MmQ0ZWM3NzA1OTI2YzRiNmM2NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2NmZiNTE4Mjc3MTFkNzA2ZTc2OTA2MWQ5M2MyNDZlM2U3NDhjNjFhM2M3NzAzZWQ4NTYzMzcwMWFkZWQ2NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

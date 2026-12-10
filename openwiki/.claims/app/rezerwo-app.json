@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:449ea402b5c0e9e7367f363e7418baf90f50292c820e3ba8ded26e1af5f4996f",
+  "pageVersion": "sha256:be5e41f72c3f039721c09b76435721f3b1287823892db7ce9e00dfd90ff0235b",
   "claims": [
     {
       "id": "claim_e81c657073924c1383ae0a90cc929776",
@@ -369,10 +369,42 @@
           "version": "repo-file-v1:sha256:fc34f8d23e16a069b43c0ad3e91780ff55a9d3465bcffbab2e653eacc7c7aae9"
         }
       ]
+    },
+    {
+      "id": "claim_5f4a727b52d34d98a1f6e66019dde96d",
+      "statement": "The overlap case in BookingRulesTests wraps its second booking assertion in try/catch(Exception) with no Assert, so the booking_conflict (409) overlap rule has no effective test in that file.",
+      "evidence": [
+        {
+          "resource": "repo://app/api/tests/Rezerwo.Api.Tests/BookingRulesTests.cs#L76-L88",
+          "version": "repo-lines-v1:sha256:c52df8c454893eec158f77a24b576ddfa26dbb402eb0f0b1a04bf419a30e768c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4NGNhMGQ3Y2ZhMGRmYWFiYjY4NzUyNTBkODI2OTdkNWNlMTgyNmNmYzY1M2M3ZWJiM2Q5NGY3YmRiNGExNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5M2ZjOTc4OTQxNDA2MjMwOTZjYTlkYjcxNTQ0MjJkNDA0NGNkZGJmYzk1YWQ0MGRhYTc4NWY5YjkzNDJjZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNWJiY2MzOTNhMmFjZTUwNWJmMDgyZWMwMzIxNzI2ZmRiODFjNzYzYzljNjllYTI1NmYxMWRkMzljMTAwNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjNjliODgzMzlmM2FjY2FlMmY1ZTI4OWNlMjUzYjMxZmQyOTA2NGY2YTE0Y2E0NDM5YmIxOTE1NmM5ODc5OWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2013aeaa2f784849b4b34ebe3d9fcce1",
+      "statement": "API tests are NUnit suites in api/tests/Rezerwo.Api.Tests; ApiFactory runs the API in the Testing environment with a temporary SQLite database and a FakeTimeProvider clock, and the key suites cover booking rules, booking access, maintenance and HTTP smoke checks; web tests are Vitest tests in apps/booking, apps/admin and packages/api-client.",
+      "evidence": [
+        {
+          "resource": "repo://app/api/tests/Rezerwo.Api.Tests/ApiFactory.cs",
+          "version": "repo-file-v1:sha256:4fcddac7c7f68391a2192468f98e48a454708612016f33c7eb533d925eeab544"
+        },
+        {
+          "resource": "repo://app/api/tests/Rezerwo.Api.Tests/BookingAccessTests.cs",
+          "version": "repo-file-v1:sha256:bc88c39f99809add782b6136d39e1741b63f668bfb6ee110a7b914a8262302b2"
+        },
+        {
+          "resource": "repo://app/api/tests/Rezerwo.Api.Tests/MaintenanceTests.cs",
+          "version": "repo-file-v1:sha256:82e63cc299276dd3edc348a28983e9b28f30a54fa3de9db5c3e18595cef2c68b"
+        },
+        {
+          "resource": "repo://app/web/package.json",
+          "version": "repo-file-v1:sha256:fb41935c35414faf6f486f27a8b6d4df98befda08bfb31166ae2382294a25b00"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T04:36:42.495Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

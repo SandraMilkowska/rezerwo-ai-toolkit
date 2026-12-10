@@ -1,11 +1,11 @@
 ---
 type: concept
 title: Verdicts, Severity Levels, and Metrics
-description: Glossary of the verdict values produced by lint, security review, agent review, judge, and eval, including how gateVerdict is derived, which skill-check jobs gate the PR, and what the metrics.json schema (schemaVersion 2) records for skill-check and app-check runs before it is sent to Langfuse.
+description: Glossary of the verdict values produced by lint, security review, agent review, judge, and eval, including how gateVerdict is derived, which skill-check jobs gate the PR, how Copilot review output is parsed, and what the metrics.json schema (schemaVersion 2) records for skill-check and app-check runs before it is sent to Langfuse.
 tags: [verdicts, severity, metrics, lint, security-review, agent-review, eval, judge, langfuse, ci-reporting]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-a93685e987641a3295111897
     resource: repo://.github/workflows/app-check.yml
@@ -35,6 +35,8 @@ sources:
     resource: repo://scripts/app-report.mjs
   - id: openwiki-source-b9621c54d293f70ed05d9866
     resource: repo://scripts/eval-preflight.mjs
+  - id: openwiki-source-6577694b83871957502f3e7b
+    resource: repo://scripts/lib/copilot-review.mjs
   - id: openwiki-source-ba916ab094314f1f0c341910
     resource: repo://scripts/lint-skill.mjs
   - id: openwiki-source-0cb0d19b03b774eb62ef10f7
@@ -45,7 +47,9 @@ sources:
     resource: repo://scripts/security-review.mjs
   - id: openwiki-source-4ed0041efde0dbb9c8e4d560
     resource: repo://scripts/to-langfuse.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+  - id: openwiki-source-17d9a76366a5488b12305668
+    resource: repo://test/ci-scripts.test.mjs
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # Verdicts, Severity Levels, and Metrics
@@ -64,13 +68,13 @@ Two rules hold across the whole vocabulary:
 | Lint verdict | `scripts/lint-skill.mjs` | `pass`, `warn`, `block` | `skills[].lint.verdict`, skill-check comment |
 | Security verdict | `scripts/security-review.mjs` (model) | `pass`, `warn`, `block`, plus `error` added by the script | `skills[].security.verdict` |
 | Gate verdict | `scripts/report.mjs` (derived) | `pass`, `warn`, `block` | `skills[].gateVerdict`, Langfuse root output |
-| Review verdict | `scripts/agent-review.mjs` (model) | `approve`, `changes`, `reject`, plus `error` added by the script | `reviews[].verdict` in app-check |
+| Review verdict | `scripts/agent-review.mjs` (model) | `approve`, `changes`, `reject`, plus `error` and `skipped` added by the script | `reviews[].verdict` in app-check |
 | Finding severity | Review schema | `critical`, `major`, `minor` | `findingsBySeverity` (counts only), review comment |
 | Security finding level | Security schema | `warn`, `block` | Security findings in the comment |
 | Security finding category | Security schema | `command-injection`, `data-exfiltration`, `destructive`, `excessive-permissions`, `instruction-conflict` | `skills[].security.categories` |
 | Eval case status | `scripts/run-eval.mjs` | `ok`, `skill_not_invoked`, `error`, `skipped_budget` | `eval.cases[].status` |
 | Eval mode | `scripts/run-eval.mjs` | `baseline`, `without` | `eval.mode` |
-| Build result | `Read build result` step in `app-check.yml`, passed to `app-report.mjs` | Workflow conclusion of the `app-build` run; `success`, `failure`, `skipped`, `cancelled`, or `unavailable` in the common path (see below) | `build.result` |
+| Build result | `Read build result` step in `app-check.yml`, passed to `app-report.mjs` | Conclusion of the `app-build` run; `success`, `failure`, `skipped`, `cancelled`, or `unavailable` in the common path (see below) | `build.result` |
 
 Two concepts are easy to confuse and should not be merged:
 
@@ -96,7 +100,7 @@ flowchart TD
   G -->|"otherwise"| P["pass"]
 ```
 
-The `gate` job in `.github/workflows/skill-check.yml` enforces the rule from job results rather than from the JSON. Its `needs` are `detect`, `lint`, and `security`. Its `Decide` step applies these rules in order:
+The `gate` job in `.github/workflows/skill-check.yml` enforces the rule from job results rather than from the JSON. Its `needs` are `detect`, `lint`, and `security`, and its `if` is `always() && (...)`, so it still runs when an upstream job fails. Its `Decide` step applies these rules in order:
 
 | Condition in `gate` job | Result |
 |---|---|
@@ -112,18 +116,37 @@ In the PR comment, the table shows the lint verdict, the security verdict (or "�
 
 ## Review verdicts (app-check)
 
-`scripts/agent-review.mjs` runs one review per changed plan (`--kind plan`, skill `rez-plan-review`, for each changed `.plans/<ID>.md` file that matches the ticket pattern) or one review of the diff (`--kind impl`, skill `rez-implementation-review`). The model's structured output must match `schemas/review-verdict.json`:
+`scripts/agent-review.mjs` runs one review per changed plan (`--kind plan`, skill `rez-plan-review`, for each changed `.plans/<ID>.md` file that matches the ticket pattern) or one review of the diff (`--kind impl`, skill `rez-implementation-review`; the diff is truncated at 150,000 characters). The `--reviewer` option selects the agent: `claude` (`runClaude` with only `Read`, `Grep`, and `Glob`) or `openai` (`runCopilot`, the GitHub Copilot CLI, described in [Copilot review output](#copilot-review-output) below). If `openai` is selected without `COPILOT_GITHUB_TOKEN`, the review is recorded as `skipped` with the summary `skipped: missing COPILOT_GITHUB_TOKEN`, and no model is called.
+
+The model's structured output must match `schemas/review-verdict.json`:
 
 - `verdict` is `approve`, `changes`, or `reject`. The schema describes `approve` as ready, `changes` as changes needed, and `reject` as reject.
-- `findings` holds up to 15 items, each with `severity` (`critical`, `major`, or `minor`), an optional `where` (file and line, or a plan section), and an `issue` that combines the problem and the suggested fix.
+- `summary` is 2–3 sentences in English.
+- `findings` holds up to 15 items, each with `severity` (`critical`, `major`, or `minor`), `where` (a `file:line` or plan section, or `null` when unavailable; the key is required but nullable), and `issue`, which combines the problem and the suggested fix.
 
-The script adds `error` when the model returns no structured verdict, and it computes `findingsBySeverity` from the findings. The skill files use a different vocabulary in the Markdown they write to `.plans/`. `rez-plan-review` writes `Verdict: ready | changes needed`, and `rez-implementation-review` writes `Verdict: approve | changes needed | reject`. Those strings belong to the human-facing review file. The CI record uses the schema values above, so `ready` maps to `approve` and `changes needed` maps to `changes`. The plan skill defines the rule: the verdict is "changes needed" when there is at least one `critical` or `major` finding.
+The script adds `error` when the model returns no structured verdict. The summary then names the run subtype instead of the model summary. It computes `findingsBySeverity` from the findings. The findings themselves stay in the raw review artifact and are not copied to `metrics.json`.
 
-`app-report.mjs` renders these verdicts in Polish (`zatwierdź`, `do poprawy`, `odrzuć`, `błąd`). Reviews never gate app-check. The app-check workflow has no gate job. Its `report` job runs when `detect` succeeded and either `app/` or `.plans/` changed, and it posts the comment and the metrics regardless of the verdicts. The build result is shown next to the reviews and never fails the workflow. Treat a `changes` or `reject` as advice to the author and a signal for human review, not as a merge block.
+The skill files use a different vocabulary in the Markdown they write to `.plans/`. `rez-plan-review` writes `Verdict: ready | changes needed`, and `rez-implementation-review` writes `Verdict: approve | changes needed | reject`. Those strings belong to the human-facing review file. The CI record uses the schema values above, so `ready` maps to `approve` and `changes needed` maps to `changes`. The plan skill defines the rule: the verdict is "changes needed" when there is at least one `critical` or `major` finding.
 
-The two review artifacts are optional inputs to `app-report.mjs`. `app-check.yml` passes `--plan out/plan.json` and `--impl out/impl.json`, and the script reads each file only if it exists. A missing artifact contributes no reviews. A plan artifact can hold several results, one per changed plan file, and each becomes its own entry in both the comment and `reviews[]`. If neither artifact yields a result, the comment says that no agent review ran. Reviews from the two artifacts are merged into one list, and `totals.modelCalls` equals the number of reviews.
+### Copilot review output
 
-The build result is read by polling the `app-build` run for the head SHA. The `Read build result` step checks up to 125 times at 10-second intervals and writes the first conclusion it recognizes. If none appears, it writes `unavailable`. When `app/` did not change, the build step does not run and the report uses `skipped`. `app-report.mjs` labels `success`, `failure`, `skipped`, `cancelled`, and `unavailable`; other conclusions are printed raw. The `build.result` enum in `schemas/metrics.json` lists only `success`, `failure`, `skipped`, and `cancelled`, so the schema does not describe every value the script can write.
+For `openai` reviews, the verdict is not taken from a schema-validated channel. `runCopilot` passes the schema inside the prompt and asks for JSON only, then `parseCopilotVerdict` in `scripts/lib/copilot-review.mjs` extracts it from the CLI's stdout:
+
+- It scans the whole text for every balanced top-level `{...}` object, skipping braces inside JSON strings. Prose, Markdown fences, and braces inside string values around the object do not break the scan.
+- It treats a raw newline inside a JSON string as a space, because the CLI hard-wraps long lines.
+- It tries the candidates from last to first and returns the first one that normalizes. Text that is not valid JSON is skipped.
+- Normalization trims and lowercases `verdict` and each finding's `severity`, and requires them to be in the schema enum. It requires a string `summary`, an array `findings`, and a string `issue` in each finding. A non-string `where` becomes `null`, and extra keys are dropped. Only the first 15 findings are checked and kept. A single finding with an invalid severity rejects the whole candidate.
+- If no candidate qualifies, the review becomes `error` with the subtype `Copilot nie zwrócił poprawnego werdyktu JSON`, and the first 2000 characters of stdout are logged.
+
+The Copilot CLI runs with `view`, `grep`, and `glob` as the only tools; `shell` and `write` are denied, URLs are denied, and the credit limit comes from `REVIEW_COPILOT_MAX_CREDITS` (default 1). Copilot reviews report `costUsd` as `null`; their cost appears as `premiumRequests` and `aiCredits`.
+
+### App-check report
+
+`app-report.mjs` renders these verdicts in Polish (`zatwierdź`, `do poprawy`, `odrzuć`, `błąd`). Reviews never gate app-check. The app-check workflow has no gate job. Its `report` job runs when `detect` succeeded and found at least one review kind: `impl` when a file under `app/` changed, and `plan` when a `.plans/<name>.md` file changed. It downloads the `*-review` artifacts and posts the comment and the metrics regardless of the verdicts. The build result is shown next to the reviews and never fails the workflow. Treat a `changes` or `reject` as advice to the author and a signal for human review, not as a merge block.
+
+Each review job writes `out/<kind>-<reviewer>.json` (for example `plan-claude.json` or `impl-openai.json`). `app-report.mjs` takes the `--reviews` directory, reads every `<kind>-<reviewer>` file that exists for `plan` and `impl` and for `claude` and `openai`, and merges their `results` into one list. A missing file contributes nothing. A plan file can hold several results, one per changed plan, and each becomes its own entry in both the comment and `reviews[]`. The comment groups results by kind and target, with one column per reviewer. If no file yields a result, the comment says that no review ran.
+
+The build result is read by polling the `app-build` run for the head SHA. The `Read build result` step runs only when `detect` reports `app/` changes. It matches runs by head repository and display title `app-build PR #<number>`, and checks up to 125 times at 10-second intervals. It accepts `success`, `failure`, `cancelled`, `skipped`, `timed_out`, `action_required`, `neutral`, and `stale` as final conclusions; any other value keeps it polling. If none appears, it writes `unavailable`. When `app/` did not change, the build step does not run and the report uses `skipped`. `app-report.mjs` labels `success`, `failure`, `skipped`, `cancelled`, and `unavailable`; other conclusions, such as `timed_out`, are printed raw. The `build.result` enum in `schemas/metrics.json` lists only `success`, `failure`, `skipped`, and `cancelled`, so the schema does not describe every value the workflow can write.
 
 ## Judge verdict and eval scoring
 
@@ -135,7 +158,7 @@ Eval (`scripts/run-eval.mjs`, described in [Eval harness](../architecture/eval-h
 
 Only cases with status `ok` enter the totals. A candidate that did not invoke the skill is `skill_not_invoked`, which is excluded from the totals and flagged in the comment. An `error` case or a `skipped_budget` case is also excluded. The summary sums the scores over the `ok` cases, giving `scoreCandidate`, `scoreReference`, and `scoreMax`. The comment compares the two: a positive difference is reported as an improvement, zero as no change, and a negative difference as a regression. The comment also notes that differences of one or two points may be noise, because each variant runs once.
 
-Eval has its own cost controls. `EVAL_CASE_BUDGET_USD` (default 0.5) caps each variant run, `EVAL_BUDGET_USD` (default 2) caps the whole eval, and the judge is capped at 0.2 per call. Cases that start after the total budget is spent are marked `skipped_budget`, and `budgetExceeded` is set.
+Eval has its own cost controls. `EVAL_CASE_BUDGET_USD` (default 0.5) caps each variant run, `EVAL_BUDGET_USD` (default 2) caps the whole eval, and the judge is capped at 0.2 per call. Cases that start after the total budget is spent are marked `skipped_budget` and carry no variants, and `budgetExceeded` is set.
 
 In skill-check, the eval job is triggered without a label condition: it runs for every PR with changed skills once `detect` succeeded, and its model step runs only when `security` succeeded. Before that step, `scripts/eval-preflight.mjs` validates each changed skill without calling a model. When it rejects a skill, it writes the reasons as a JSON array. `report.mjs` then shows those reasons in place of the eval section ("Eval zablokowany przed wywołaniem modelu"). The eval section of the PR comment is built from the eval summaries only when preflight accepted the skills.
 
@@ -146,24 +169,26 @@ In skill-check, the eval job is triggered without a label condition: it runs for
 - `schemaVersion` is the constant `2`.
 - `run` holds `id` (the `GITHUB_RUN_ID`, or a `local-` identifier), `kind` (`skill-check` or `app-check`), `attempt`, `repository`, `pr`, `headSha`, `actor`, `author`, `startedAt`, and, for skill-check, `evalRequested`. The skill-check workflow sets `EVAL_REQUESTED` to `"true"` in its report step, so `evalRequested` is always `true` in CI, whatever the eval outcome.
 - `skills` (skill-check only) lists each skill with `name`, `gateVerdict`, `lint` (`verdict` and finding count), `security` (verdict, finding count, distinct categories, `costUsd`, `durationMs`, `model`), and `eval` (mode, `casesChanged`, models, cost, budget flag, the three score fields, per-variant costs, and per-case results without check details or judge reasons). A skill without a security result has `security: null`.
-- `reviews` (app-check only) lists each review with `kind`, `skill`, `ticket`, `verdict`, finding count, `findingsBySeverity`, model, cost, duration, turns, and token counts.
+- `reviews` (app-check only) lists each review with `kind`, `skill`, `ticket`, `target`, `reviewer` (`claude` or `openai`), `verdict`, finding count, `findingsBySeverity`, model, `costUsd`, `premiumRequests`, `aiCredits`, duration, turns, and token counts. Skipped reviews appear with `verdict` `skipped` and no cost.
 - `build` (app-check only) records `result`.
 - `totals` holds `costUsd` (rounded to four decimals) and `modelCalls`.
 
-`totals.costUsd` in skill-check is the sum of each skill's security cost and eval cost, where the eval cost includes the judge. In app-check it is the sum of review costs. `modelCalls` is an estimate, not an exact count. In skill-check, each skill contributes one call when security ran, and each non-skipped eval case contributes two calls (candidate and reference) plus one more when the judge cost is recorded. In app-check it equals the number of reviews, and the build is not counted.
+`totals.costUsd` in skill-check is the sum of each skill's security cost and eval cost, where the eval cost includes the judge. In app-check it is the sum of the review `costUsd` values, so Copilot reviews (cost `null`) add nothing to it.
 
-Privacy is part of the contract. `app-report.mjs` deliberately omits review summaries and finding text (`where` and `issue`) from `metrics.json`, keeping only counts, severity counts, and the verdict, because findings can quote PR code. `report.mjs` removes check details and judge reasons from eval cases, keeps only category names for security findings, and keeps only counts for lint findings. Adding a new free-text field to either report therefore changes what leaves the CI run and needs the same review.
+`modelCalls` is an estimate, not an exact count. In skill-check, each skill contributes one call when security ran, and each non-skipped eval case contributes two calls (candidate and reference) plus one more when the judge cost is recorded. In app-check it counts the reviews with `numTurns` above zero, so skipped reviews and reviews that produced no turn are not counted. The build is not counted.
+
+Privacy is part of the contract. `app-report.mjs` deliberately omits review summaries and finding text (`where` and `issue`) from `metrics.json`, keeping only counts, severity counts, the verdict, and metadata such as model, cost, and timing, because findings can quote PR code. `report.mjs` removes check details and judge reasons from eval cases, keeps only category names for security findings, and keeps only counts for lint findings. Adding a new free-text field to either report therefore changes what leaves the CI run and needs the same review.
 
 The metrics file is not validated against its schema by the scripts. The schema is a contract for readers and for the Langfuse sender, so a new value (for example a new build conclusion) must be added to the schema deliberately.
 
 ## How the record reaches Langfuse
 
-`to-langfuse.mjs` converts one metrics file into one OTLP trace per run attempt. The root span's `output` contains the build result, each skill's gate and eval scores, each review's verdict and finding count, and the total cost. Each model call becomes a generation observation:
+`to-langfuse.mjs` converts one metrics file into one OTLP trace per run attempt. The root span's `output` contains the build result, each skill's gate and eval scores, each review's kind, reviewer, verdict, and finding count, and the total cost. Each model call becomes a generation observation:
 
 - one generation per skill security run, with the verdict in its metadata;
-- one generation per eval variant (candidate and reference) of each case, with the variant, score, and case status in its metadata, and token usage when it was recorded;
+- one generation per eval variant (candidate and reference) of each case that has them, with the variant, score, and case status in its metadata, and token usage when it was recorded;
 - one generation per judge call, when the case recorded a judge cost;
-- one generation per review, named after its kind and ticket, with its verdict and finding count.
+- one generation per review that ran (verdict not `skipped` and `numTurns` above zero), named after its kind, reviewer, and ticket, with its verdict and finding count.
 
 Cases with status `skipped_budget` produce no generations. The trace ID is a deterministic hash of the repository, kind, run ID, and attempt, so the same run attempt always maps to the same trace and a re-run attempt gets its own trace.
 
@@ -174,7 +199,8 @@ Without `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` the script does nothing 
 ## Invariants and failure modes
 
 - A security run that returns no parseable verdict is recorded as `error`, and the gate treats `error` like `block`. A skill whose security result is absent from the report is not counted by the gate calculation, so the `gate` job's requirement that the `security` job succeed is what keeps an unevaluated skill from passing.
-- A review that returns no structured verdict is recorded as `error`. The app-check comment shows it as `błąd`, and it does not affect any gate.
+- A review that returns no structured verdict is recorded as `error`. For Copilot reviews this includes stdout with no valid JSON object. The app-check comment shows it as `błąd`, and it does not affect any gate.
+- A review skipped for a missing Copilot token is recorded as `skipped`, is not counted in `modelCalls`, and does not affect any gate.
 - An eval case whose candidate did not invoke the skill is excluded from the score totals. A low `scoreCandidate` can therefore come from a case that ran and failed, not from an excluded case.
 - Eval scores are not comparable across runs with different `scoreMax`, because `scoreMax` depends on the number and shape of `ok` cases.
 - Verdicts are produced by models for security and review, so the deterministic lint verdict is the only one that should be treated as reproducible.
@@ -186,4 +212,7 @@ Without `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` the script does nothing 
 - [Eval harness](../architecture/eval-harness.md) describes how eval cases, variants, and the judge are run.
 - [Skill check pipeline](../operations/skill-check-pipeline.md) and [App check pipeline](../operations/app-check-pipeline.md) show where each verdict is produced in the workflows.
 - [Planning and review skills](../skills/planning-and-review-skills.md) describes the review skills whose output the review verdicts come from.
+- [Plans and handoff artifacts](plans-and-handoff-artifacts.md) describes the `.plans/` files that plan reviews read.
+- [Claude Code CLI](../integrations/claude-code-cli.md) describes the CLI used by the `claude` reviewer.
+- [Cost and limits](../operations/cost-and-limits.md) covers the budgets that bound the cost fields recorded here.
 - [Langfuse tracing](../integrations/langfuse-tracing.md) describes how `metrics.json` becomes a trace.

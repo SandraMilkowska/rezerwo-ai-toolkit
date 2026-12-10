@@ -5,7 +5,7 @@ description: Reference for the three helper skills in rezerwo-skills. Covers eac
 tags: [skills, pr-description, tests-from-criteria, decision-record, adr, rez-delivery, rezerwo-skills]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-bcc3d03b15ffd92f6e3e6ed1
     resource: repo://plugins/rezerwo-skills/skills/decision-record/evals/cases.yaml

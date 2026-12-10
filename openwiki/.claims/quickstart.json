@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:594b1ad03987933009596e3a2e5bda139ad80a98e6f2ce2ca9c4f4f137937ac1",
+  "pageVersion": "sha256:53ddd507cecb7c391b69710bcbe425561fb4c2d8ac2deb34ca48058f8216f23b",
   "claims": [
     {
       "id": "claim_e6061beb385249b8b26e53bc15e64f37",
-      "statement": "The repository is the rezerwo-skills workshop set: it contains eight skills under plugins/rezerwo-skills/skills/ (rez-delivery, rez-plan, rez-plan-review, rez-implement, rez-implementation-review, pr-description, tests-from-criteria, decision-record) plus CI scripts, prompts, schemas, plans, and the practice app in app/.",
+      "statement": "The repository is the rezerwo-skills workshop set: it contains eight skills under plugins/rezerwo-skills/skills/ (rez-delivery, rez-plan, rez-plan-review, rez-implement, rez-implementation-review, pr-description, tests-from-criteria, decision-record), CI scripts in scripts/, prompts and JSON schemas used by model steps, .plans hand-off files, and the Rezerwo practice application in app/.",
       "evidence": [
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:46084a42cf3fe1999be182215168a00e0fdbe9bedec8349207883b597683b139"
+          "version": "repo-file-v1:sha256:e4f7bc20a363388cfca9ac5cccef78080b99abfeac3f727cea26dc718eca0d05"
         },
         {
           "resource": "repo://package.json",
@@ -25,6 +25,10 @@
         {
           "resource": "repo://plugins/rezerwo-skills/skills/rez-plan/SKILL.md",
           "version": "repo-file-v1:sha256:9dfbf40a1474a238608ba48683ebd643c77f421f4b30968ccdeab8532dacc408"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
@@ -48,25 +52,29 @@
     },
     {
       "id": "claim_3534fa4138fe422c8f4fa60e4f9fce60",
-      "statement": "The skill-check workflow runs on pull_request_target for pull requests to main (opened, synchronize, reopened) and chains detect, lint, security, eval, and report, followed by gate. gate fails when detect, lint, or security did not succeed and passes without checks when no skill changed; eval and report results do not fail gate, and the workflow contains no fork-specific condition.",
+      "statement": "The skill-check workflow runs on pull_request_target for pull requests to main, workshop-a, and workshop-b (opened, synchronize, reopened) and chains detect, lint, security, eval, and report, followed by gate. gate fails when detect, lint, or security did not succeed and passes without checks when no skill changed; eval and report results do not change gate's outcome. The security job runs only after lint, and the eval step runs only when the security job succeeded.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
     {
       "id": "claim_c9fa0ff697ea4da8a42a7b26446bb969",
-      "statement": "CI takes scripts, prompts, and skills from the base commit of the pull request (checked out as trusted/), and reads the pull request head only as data (checked out as pr/), so a pull request cannot change the scripts that review it.",
+      "statement": "The skill-check and app-check workflows take scripts, prompts, and skills from the base commit of the pull request (checked out as trusted/) and read the pull request head only as data (checked out as pr/), so a pull request cannot change the scripts or skill instructions that review it.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         },
         {
           "resource": "repo://scripts/changed-skills.mjs",
@@ -76,15 +84,15 @@
     },
     {
       "id": "claim_637a80a954274b35a67610128bb6bed6",
-      "statement": "The app-check workflow runs only on pull requests to main that change app/** or .plans/**. Its detect job sets an app flag (any file under app/) and a plans flag (a top-level .plans/*.md file); the implementation review runs on the app flag and the plan review on the plans flag, both through agent-review.mjs with read-only tools. app-check does not build app/ itself: it waits for the app-build result and posts one report comment.",
+      "statement": "The app-check workflow runs on pull_request_target for pull requests to main, workshop-a, or workshop-b that change app/** or .plans/**, including label changes. Its detect job sets an app flag when any file under app/ changed (implementation review kind) and adds a plan kind when a top-level .plans/*.md file changed; the review matrix runs each kind with the Claude and Copilot reviewers through agent-review.mjs with read-only tools. app-check does not build app/ itself: its report job waits for the app-build result and posts one report comment.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
@@ -124,15 +132,15 @@
     },
     {
       "id": "claim_a8c0c0d8d09441b4bc647ad29f4bf444",
-      "statement": "The security review, eval, and agent review scripts call Claude models and are budget-limited, so they need Claude Code or ANTHROPIC_API_KEY and cost money when run locally.",
+      "statement": "The security review script and the Claude reviewer of the agent review script call Claude models with a per-run budget (SECURITY_BUDGET_USD and REVIEW_BUDGET_USD), so they need Claude Code or ANTHROPIC_API_KEY and cost money when run locally. The Copilot reviewer instead needs COPILOT_GITHUB_TOKEN and, without it, reports skipped.",
       "evidence": [
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:46084a42cf3fe1999be182215168a00e0fdbe9bedec8349207883b597683b139"
+          "version": "repo-file-v1:sha256:e4f7bc20a363388cfca9ac5cccef78080b99abfeac3f727cea26dc718eca0d05"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         },
         {
           "resource": "repo://scripts/security-review.mjs",
@@ -170,15 +178,23 @@
     },
     {
       "id": "claim_8cd49864f04f4cd3a6390a749f021a38",
-      "statement": "Ticket hand-off files live in .plans/ in English under fixed names: <TICKET>.md for the plan, <TICKET>-review.md for the plan review and <TICKET>-impl-review.md for the implementation review. app-check is triggered by changes under .plans/**, and its detect job flags top-level .plans/*.md files, which run the plan review; the implementation review is triggered by changes under app/.",
+      "statement": "Ticket hand-off files live in .plans/ in English under fixed names: <TICKET>.md for the plan, <TICKET>-review.md for the plan review and <TICKET>-impl-review.md for the implementation review. app-check treats top-level .plans/*.md files as plan-review targets, and an app/ change triggers the implementation review instead.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:83e7f4b0a8fd17c70d1d2a0d2c8e5c0142a1823ec6b93b5fac3edd7d43c5492d"
         },
         {
           "resource": "repo://plugins/rezerwo-skills/skills/rez-delivery/SKILL.md",
           "version": "repo-file-v1:sha256:f4d8213242694d75a773ad84568362456f3b68629712e524e9f2b86b3e466553"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
@@ -188,7 +204,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -198,7 +214,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-build.yml",
-          "version": "repo-file-v1:sha256:45980e8620c9a187d50dc35f2912c5587c1e4d96a442c74a1c52dc1fda9cc5f3"
+          "version": "repo-file-v1:sha256:aeae02bc64ffbb524cd194b44338461cfa1a583ca5f38de04d0c48fd7985e7fe"
         }
       ]
     },
@@ -215,6 +231,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

@@ -5,8 +5,10 @@ description: How the skill-check workflow runs on pull_request_target, which job
 tags: [ci, github-actions, skill-check, operations, gate, artifacts, fork-prs, timeouts, pull-request-target]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
+  - id: openwiki-source-18652bc88a7327118ebe199f
+    resource: repo://.github/workflows/langfuse-pr-closed.yml
   - id: openwiki-source-b27de6cbc17c225c5a526564
     resource: repo://.github/workflows/skill-check.yml
   - id: openwiki-source-d001a6b6f0e8977a90a49745
@@ -37,20 +39,20 @@ sources:
     resource: repo://test/ci-scripts.test.mjs
   - id: openwiki-source-6424660703e36ee75d6f59cc
     resource: repo://test/lint.test.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # Skill-check pipeline in GitHub Actions
 
 The `skill-check` workflow (`.github/workflows/skill-check.yml`) checks the skills that a pull request changes against `main`. It runs six jobs: `detect`, `lint`, `security`, `eval`, `report`, and `gate`. `gate` is the only job that decides the PR result, and it is the job meant to be a required status check. `lint` and `security` are its inputs. `eval` runs model-based before/after comparisons and reports the scores, but its result never feeds `gate`. `report` builds and posts the PR comment and the metrics.
 
-Two points differ from older descriptions of this pipeline. There is no opt-in label: `eval` runs for every PR with changed skills whose security review passed. And the workflow has no fork check: model steps run for fork PRs as well (see [Fork pull requests](#fork-pull-requests)).
+Two points differ from older descriptions of this pipeline. There is no opt-in label: the `eval` job starts for every PR with changed skills, and only its model step waits for a passing `security` result. And the workflow has no fork check: model steps run for fork PRs as well (see [Fork pull requests](#fork-pull-requests)).
 
 This page describes the job graph, the conditions under which each job runs, what each lint, security and eval outcome means for the gate and the comment, the timeouts, the artifacts, and the common failures. For the trust rules behind the checkout layout, see [Trust boundaries](../concepts/trust-boundaries.md). For what each script does internally, see [CI scripts toolchain](../architecture/ci-scripts-toolchain.md).
 
 ## Triggers, concurrency, and permissions
 
-The workflow runs on `pull_request_target` events of types `opened`, `synchronize`, and `reopened` for pull requests that target `main`. It does not listen for `labeled`, `unlabeled`, or `pull_request` events. It has a paths filter with three entries: `**`, `!openwiki/**`, and `openwiki/INSTRUCTIONS.md`. In practice, a PR that touches only files under `openwiki/` (apart from `openwiki/INSTRUCTIONS.md`) does not start a run. Any other PR starts a run, even one that changes no skill. Then `detect` counts zero skills and `gate` passes, so the required check still gets a result.
+The workflow runs on `pull_request_target` events of types `opened`, `synchronize`, and `reopened` for pull requests that target `main`, `workshop-a`, or `workshop-b`. It does not listen for `labeled`, `unlabeled`, or `pull_request` events. It has a paths filter with three entries: `**`, `!openwiki/**`, and `openwiki/INSTRUCTIONS.md`. In practice, a PR that touches only files under `openwiki/` (apart from `openwiki/INSTRUCTIONS.md`) does not start a run. Any other PR starts a run, even one that changes no skill. Then `detect` counts zero skills and `gate` passes, so the required check still gets a result.
 
 The `detect` and `gate` jobs both carry the condition `github.event.pull_request.head.repo.full_name != github.repository || github.head_ref != 'openwiki/update'`. A same-repository PR from the branch `openwiki/update` therefore skips `detect` and `gate` entirely, and the documentation bot's branch gets no skill-check decision. `gate` uses `always()`, so it is not skipped by a failed upstream job. Its only other skip path is this branch condition.
 
@@ -176,7 +178,7 @@ The gate reads only the job results of `detect`, `lint`, and `security`. The com
 | `lint` | `block` | fails with `Lint zablokował skill` | ⛔ in the Lint column; the skill is marked `zablokowany`; the Security column shows `– (pominięte)` |
 | `security` | `pass` | none | ✅ in the Security column |
 | `security` | `warn` | passes; the script exits `0` | ⚠️ in the Security column; the skill still counts as `przepuszczony` |
-| `security` | `block` | fails with `Kontrola bezpieczeństwa zablokowała skill` | ⛔ and `zablokowany`; eval does not run for the PR |
+| `security` | `block` | fails with `Kontrola bezpieczeństwa zablokowała skill` | ⛔ and `zablokowany`; the eval model step does not run for the PR (preflight still runs) |
 | `security` | `error` (no structured verdict from the model, for example after the 180-second timeout or the budget cap) | fails, the same as `block` | ❓ in the Security column; the report treats it as `block` |
 | `security` | skipped because `lint` failed | already failed by `lint` | `– (pominięte)` |
 | `eval` | preflight errors | none | `### Eval zablokowany przed wywołaniem modelu` with the reasons; no scores |
@@ -220,7 +222,7 @@ No gate or report path produces a fork-specific message. `gate` has only the thr
 
 `metrics.json` carries schema version `2`. It contains the run identifiers, the PR number, the head SHA, the author, `evalRequested`, per-skill lint and security counts and categories, and eval scores and costs. It does not contain finding messages or judge details. The per-case entries drop `checks` and `judge` before they are written. Totals include security and eval cost and a count of model calls.
 
-The `metrics` artifact is also the input for the optional Langfuse upload. `to-langfuse.mjs` sends a trace only when both `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set. Without them, it logs a message and exits successfully. Any upload error is logged as a `::warning::`, so the Langfuse step cannot fail the PR.
+The `metrics` artifact is also the input for the optional Langfuse upload. `to-langfuse.mjs` sends a trace only when both `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set. Without them, it logs a message and exits successfully. Any upload error is logged as a `::warning::`, so the Langfuse step cannot fail the PR. Separately, the workflow `langfuse-pr-closed.yml` runs on `closed` events for PRs targeting `main`, `workshop-a`, or `workshop-b`. It calls `to-langfuse.mjs --pr-closed`, which adds a `merged` score (1 or 0) to the traces of that PR's skill-check runs. This score is not an input to `gate`.
 
 ## Timeouts and budgets
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:78b838334fe82e56b415c9a8e4695993be97912bd4bacd7b8f37fa7e48d85919",
+  "pageVersion": "sha256:9c16e2ac0e5db67c6a4b95b64c538d84e9a5f329d65993e11442461796143ac0",
   "claims": [
     {
       "id": "claim_0cc346812f194b0f9c070482a94d3de3",
@@ -124,11 +124,15 @@
     },
     {
       "id": "claim_f9151819a329451a86f50b2f72aeaf92",
-      "statement": "`agent-review.mjs` reviews each changed `.plans/<ID>.md` file for `--kind plan` and the whole base...head diff, truncated at 150,000 characters, for `--kind impl`, using `claude --bare` with Read, Grep and Glob only on a copy that removes `.claude`, `.github` and `.mcp.json`, with a default 0.5 USD budget.",
+      "statement": "`agent-review.mjs` reviews each changed `.plans/<ID>.md` file that still exists for `--kind plan`, accepting only ticket-ID-shaped names, and the whole base...head diff for `--kind impl`, truncated at 150,000 characters. The default Claude reviewer runs `claude --bare` with Read, Grep and Glob only, on a copy of the checkout that excludes `.git`, `node_modules`, `.claude`, `.github`, `.copilot`, `.mcp.json`, `.env` files and symlinks, with a default budget of 0.5 USD.",
       "evidence": [
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs#L5-L7",
+          "version": "repo-lines-v1:sha256:93ed4cf30060b2b3284ee755463392c73ae96f0a0fb8ce701aea8c5b9d817c84:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDljZTU2ZDUyYzMxOWMwN2JhMzUzMTRkYTQ3MDA0NDIzNmE2Y2QxZjkyYTg2ZDUwNGJlOWFmMDA0NDQ1ZjMwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ5ZWRmMmJlZGMyNDZiNzYwNjIwMTZhZTdkMjExNTY4MTM1YmU4YzA5ZGFiMDE3N2M4OTJmZjk2MGUzNTNjMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjlmNzkzZGU0MThkZWFmZmYzZjg0MjQ4YWI0NmZkMDU4OThkYWJkOGFkYWZkZWY3NzQ1ZTI0OTg5NGMwMWRjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWI1ZWRkZmExNGZlMjgzYTk2ZTVkYmU3MDI2MWI1OGYzNTc5ZTllYWRmZmI5MzYzOGY1YjQyMzk0MjU4MWNlOSJ9"
         }
       ]
     },
@@ -166,15 +170,15 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:46084a42cf3fe1999be182215168a00e0fdbe9bedec8349207883b597683b139"
+          "version": "repo-file-v1:sha256:e4f7bc20a363388cfca9ac5cccef78080b99abfeac3f727cea26dc718eca0d05"
         },
         {
           "resource": "repo://scripts/lib/claude.mjs",
@@ -188,7 +192,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -212,7 +216,7 @@
       "evidence": [
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:46084a42cf3fe1999be182215168a00e0fdbe9bedec8349207883b597683b139"
+          "version": "repo-file-v1:sha256:e4f7bc20a363388cfca9ac5cccef78080b99abfeac3f727cea26dc718eca0d05"
         }
       ]
     },
@@ -228,15 +232,15 @@
     },
     {
       "id": "claim_54269f789f374391a7580133a2a3dec3",
-      "statement": "The `app-build` workflow runs `app/setup.sh all` and then `app/check.sh all` on Linux with .NET 10.x and Node 22 for pull requests that change `app/**`, while `app-check` runs only the plan and implementation agent reviews and has no build job.",
+      "statement": "The `app-build` workflow runs `app/setup.sh all` and then `app/check.sh all` on Linux with .NET 10.x and Node 22 for pull requests that change `app/**`; `app-check` has no build job and runs only the plan and implementation agent reviews plus a report job that reads the app-build conclusion for the same head SHA.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-build.yml",
-          "version": "repo-file-v1:sha256:45980e8620c9a187d50dc35f2912c5587c1e4d96a442c74a1c52dc1fda9cc5f3"
+          "version": "repo-file-v1:sha256:aeae02bc64ffbb524cd194b44338461cfa1a583ca5f38de04d0c48fd7985e7fe"
         },
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         }
       ]
     },
@@ -253,10 +257,24 @@
           "version": "repo-file-v1:sha256:885e8136f240399c309cbbc788c26ed6300dd80cb6cbc2842696fd68e1728356"
         }
       ]
+    },
+    {
+      "id": "claim_177abf4c4ae540e3b76d9dfcd373b432",
+      "statement": "`agent-review.mjs --reviewer openai` runs the GitHub Copilot CLI with read-only tools (view, grep, glob) and a credit cap from `REVIEW_COPILOT_MAX_CREDITS`, and without `COPILOT_GITHUB_TOKEN` it writes a `skipped` result without any model call.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs#L20-L40",
+          "version": "repo-lines-v1:sha256:539cb6b036b0388c03749a4741b75570f82d641a7f17c269219884705326c0a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NzFkZTM3MzY4NGE5MWY2MmZkNjc5MThiOGJhMzI1YjdhNDc0Zjk3NzA1ZGJlNDVjNDRhZjEzNTI5NzNjMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhNzg0NDMwNGM1ODY5YTE1ZDk4YTlmOTI3NGE3OGI1NGUxMTU2ZDM3ZmIyNGNiYzgyYzcyN2NhMjFhNmJjMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4ZTcyMzM1MzY3OWZkMjBlN2MzYWFmYTBmNGM0MWRkNGZkYjg2NDgxMTRjY2ZkYWJkOTNjMjJiNWM4MGMxM2QifQ"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs#L37-L60",
+          "version": "repo-lines-v1:sha256:e87440ace8a92dc0c86f4ffdc7d141bdecc2cf2004415c07fa9d081771b3376c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiODJiMzU0OGRiMGE4YzljODcwZGJkNWVlZjMyNmQ5ZTYwMjIwODg0MTQ2NTRmNDVkOGU3NDY0NjY0Y2FhOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMGZjNzAxNzlmYTlkNWI1MGUyNTE1MTAwNDJjZmVlZGY2ZGZjNjI0ZTk3YjBmYzFiNTZlNDAxNzY1MjExMzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2Zjg5NDUwNWM1MGRkZTM3Y2E4OGFmZGQxOGM0ZjI5ZmJlN2VmYjM4MDI2YmQyMDczYmY1YWViN2E2NGVmMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5NmE0NWYyYTg0MDdiMGVmODJlNDVjYjM5M2ZlYjk3OTcxYjExODk2MDU3NGEwN2U4ZmJjZTliOTVhOWRiYTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

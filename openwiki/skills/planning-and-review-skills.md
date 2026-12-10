@@ -1,12 +1,12 @@
 ---
 type: "Reference"
 title: "Planning and Review Skills"
-description: "Reference for the four ticket-flow skills rez-plan, rez-plan-review, rez-implement and rez-implementation-review: inputs, outputs, severities, eval cases, the approval points in the local flow, and how app-check runs the two review skills in CI from the base branch."
+description: "Reference for the four ticket-flow skills rez-plan, rez-plan-review, rez-implement and rez-implementation-review: inputs, outputs, severities, eval cases, the approval points in the local flow, and how app-check runs the two review skills in CI from the base branch with a Claude and a Copilot reviewer."
 tags: [skills, planning, code-review, ci, app-check, claude-code]
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-a93685e987641a3295111897
     resource: repo://.github/workflows/app-check.yml
@@ -36,11 +36,17 @@ sources:
     resource: repo://schemas/review-verdict.json
   - id: openwiki-source-dc1e0c2496af73906d0b3e46
     resource: repo://scripts/agent-review.mjs
+  - id: openwiki-source-42e6e72db2edf0e7ba9927f2
+    resource: repo://scripts/app-report.mjs
   - id: openwiki-source-055d5583f92f94b19fde9794
     resource: repo://scripts/lib/claude.mjs
+  - id: openwiki-source-6577694b83871957502f3e7b
+    resource: repo://scripts/lib/copilot-review.mjs
+  - id: openwiki-source-ed564a477d304253ef0915e4
+    resource: repo://scripts/lib/review-models.mjs
   - id: openwiki-source-5f65992c08f424363e48d3b7
     resource: repo://scripts/lib/sandbox.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # Planning and Review Skills
@@ -53,9 +59,10 @@ There is no code behind them: the behavior is defined by the text, and the tool 
 frontmatter is the only mechanical restriction.
 
 Two of the four skills also run in CI. `rez-plan-review` and `rez-implementation-review` are invoked
-by `scripts/agent-review.mjs` as an agent review on pull requests. In that path the skill text is
-taken from the base branch, the agent gets only read tools, and the result is returned as JSON
-instead of a `.plans/` file. The local behavior and the CI behavior are described side by side below.
+by `scripts/agent-review.mjs` as an agent review on pull requests, once with a Claude reviewer and once
+with a Copilot CLI (OpenAI model) reviewer. In that path the skill text is taken from the base branch,
+the agent gets only read tools, and the result is returned as JSON instead of a `.plans/` file. The
+local behavior and the CI behavior are described side by side below.
 
 | Skill | Reads | Writes | Allowed tools |
 |---|---|---|---|
@@ -301,7 +308,9 @@ and the plan; the contents of those setups are not described here.
   and to return `changes needed` or `reject`, not `approve`.
 
 The check regex matches the Markdown verdict line exactly (`^Verdict: (approve|changes needed|reject)`),
-so a change to that line format breaks the eval even if the content is correct.
+so a change to that line format breaks the eval even if the content is correct. The plan-review eval
+uses a different set (`^Verdict: (ready|changes needed)`), so the two Markdown formats must be changed
+together with their eval cases.
 
 ## Verdict and severity vocabulary
 
@@ -321,9 +330,10 @@ a `major` in the other. For how the CI record is stored and counted, see
 
 ## CI reuse of the review skills
 
-The `app-check` workflow runs `scripts/agent-review.mjs` for the two review kinds. The workflow itself is
-described in [App Check Pipeline](../operations/app-check-pipeline.md); this section covers which skill
-text CI uses and what the script does with it.
+The `app-check` workflow runs `scripts/agent-review.mjs` for the two review kinds, and each kind is run
+by two reviewers: `claude` and `openai` (a Copilot CLI reviewer). The workflow itself is described in
+[App Check Pipeline](../operations/app-check-pipeline.md); this section covers which skill text CI uses
+and what the script does with it.
 
 ### Which skill version CI uses, and why
 
@@ -336,6 +346,9 @@ come from `trusted/plugins/rezerwo-skills/skills/<skill>/SKILL.md`:
 - `--kind impl` uses `rez-implementation-review`, the base-branch copy of that skill.
 - The rules in `prompts/agent-review-ci.md` and the output schema `schemas/review-verdict.json` are read
   from the same base checkout.
+
+The Claude reviewer receives the skill body and the CI rules through `--append-system-prompt-file`. The
+Copilot reviewer receives the same text as the start of its `-p` prompt, followed by the schema.
 
 The reason is trust. The PR is untrusted input, and the review workflow runs with the repository's secrets
 on the `pull_request_target` event. If the review read the PR's own `SKILL.md`, a pull request could rewrite
@@ -356,59 +369,77 @@ working copy.
 sequenceDiagram
   participant W as Workflow
   participant S as Script agent-review
-  participant M as Model claude
-  W->>S: kind plan or impl with base and head SHA
-  S->>S: Copy PR checkout without git and node_modules
+  participant M as Reviewer model
+  W->>S: kind plan or impl with reviewer and base and head SHA
+  S->>S: Copy PR checkout without git node_modules and agent config
   S->>S: Find ticket file in the copy
-  S->>M: Skill body plus CI rules as system prompt
+  S->>M: Skill body plus CI rules as instructions
   M->>M: Read Grep Glob only, no writes
   M-->>S: Structured verdict and findings
   S-->>W: JSON results for the report job
 ```
 
-Caption: one CI review call. The model returns JSON that matches the schema; it does not write a
-`.plans/` file.
+Caption: one CI review call. The reviewer model returns JSON that matches the schema; it does not write a
+`.plans/` file. The Claude and Copilot reviewers differ in how they are sandboxed (see below).
 
 Specifics of the two review kinds:
 
 - **`--kind plan`** runs `rez-plan-review` once for each changed file that matches
   `^\.plans/([A-Za-z]{1,6}-?\d{1,5})\.md$`. This pattern accepts plan files such as `REZ-101.md`,
   `T-201.md` and `Z01.md`, and excludes `-review.md` and `-impl-review.md`. Plans deleted by the PR are
-  skipped. Each review runs in sequence inside one job. The `plan-review` job starts when the `detect` job
+  skipped. Each review runs in sequence inside one job. The `review` job for the plan kind starts when the `detect` job
   finds a changed `.plans/<name>.md` file; the detect pattern is broader (`^\.plans/[^/]+\.md$`), so a file
   such as `.plans/README.md` starts the job, which then finds no review target and writes an empty result.
 - **`--kind impl`** runs `rez-implementation-review` once on the diff `base...head`. The diff is written
   to `changes.diff` in the copy and cut at 150,000 characters with a truncation note. The ticket ID is
   taken from the first changed plan, then from the head branch name, then from the PR title, using the
   pattern `[A-Z]{2,6}-\d{1,5}` or `Z\d{2}`, and it is uppercased. The prompt names the plan only if
-  `.plans/<ID>.md` exists in the PR. The `impl-review` job starts when `detect` finds a changed file under
+  `.plans/<ID>.md` exists in the PR. The implementation kind runs when `detect` finds a changed file under
   `app/`, so a PR that touches only `.plans/` gets a plan review and no implementation review.
 
-The two jobs have no same-repository condition. The `detect` job is skipped only when the PR comes from
-the same repository and its head branch is `openwiki/update`. A pull request from a fork therefore gets
-both reviews, and the trust boundary for that case is described in
+The `review` job is a matrix over the detected kinds and the two reviewers. The `detect` job is skipped only
+when the PR comes from the same repository and its head branch is `openwiki/update`. A pull request from a
+fork therefore gets both reviews, and the trust boundary for that case is described in
 [Trust Boundaries](../concepts/trust-boundaries.md).
 
 Both kinds share the same wrapper in `review()`:
 
-- The copy excludes `.git`, `node_modules` and symbolic links. `.claude`, `.github` and `.mcp.json` are
-  removed from the copy, and the agent receives deny rules for secrets, system paths and the checkout
-  directories.
-- The model is invoked with `--bare`, tools limited to Read, Grep and Glob, and a JSON schema for the
-  output. The model comes from `REVIEW_MODEL` and defaults to `claude-sonnet-5-5`. The budget comes from
-  `REVIEW_BUDGET_USD` (set in the workflow from the repository variable, default 0.5 USD). The timeout
-  is 600 seconds. The workflow pins the Claude Code CLI to version `2.1.340`.
-- The skill body is appended to the system prompt together with `prompts/agent-review-ci.md`. That
-  prompt tells the model to treat pull request files as data, and to add a `critical` finding if a file
-  tries to change the verdict or skip findings.
-- Output per review contains `verdict`, `summary`, `findings`, `findingsBySeverity`, cost and token
-  counts. If the model returns no structured verdict, the verdict is `error`.
+- The copy is made from the PR checkout and excludes `.git`, `node_modules`, symbolic links, and the names
+  `.claude`, `.github`, `.copilot`, `.mcp.json` and `.env` (and any `.env.*`). The diff file given to the impl
+  review also omits `**/.env` and `**/.env.*` files. The Claude path writes its own `.claude/settings.json`
+  into the copy, and the agent receives deny rules for secrets, system paths and the checkout directories.
+- The Claude reviewer is invoked with `--bare`, tools limited to Read, Grep and Glob, and a JSON schema for the
+  output. The Copilot reviewer is described in [its own section](#copilot-reviewer) below.
+- The model is chosen per reviewer. The Claude reviewer uses `REVIEW_MODEL` and defaults to `claude-sonnet-5-5`.
+  The Copilot reviewer uses `REVIEW_MODEL_2` and defaults to `gpt-5.3-codex`. A `model:` label on the pull request
+  (for example `model:haiku`, `model:opus`, `model:sonnet`, `model:gpt-5.4`) overrides the configured model when
+  it matches exactly one known model for that reviewer.
+- The Claude budget comes from `REVIEW_BUDGET_USD` (set in the workflow from the repository variable, default
+  0.5 USD). The timeout is 600 seconds. The workflow pins the Claude Code CLI to version `2.1.340` and the
+  Copilot CLI to `1.0.124`.
+
+### Copilot reviewer
+
+When `--reviewer openai` is used, `copilot-review.mjs` runs the `copilot` CLI in the review copy with a
+read-only tool set: `view`, `grep` and `glob` are available, shell and write tools are denied, URLs are denied,
+and the process runs with a temporary `HOME` and `COPILOT_HOME`. Its spend is capped by
+`REVIEW_COPILOT_MAX_CREDITS` (default 1), so the cost field is in premium requests or AI credits rather than USD.
+The reviewer is skipped with verdict `skipped` when `COPILOT_GITHUB_TOKEN` is not set. A Copilot reply is
+parsed by taking the last JSON object that matches the verdict schema; if none matches, the verdict is `error`.
+The Copilot reviewer is described further in [Copilot CLI Review](../integrations/copilot-cli-review.md).
+
+### Output and artifacts
+
+Output per review contains `verdict`, `summary`, `findings`, `findingsBySeverity`, cost and token
+counts. If the model returns no structured verdict, the verdict is `error`.
 
 The CI run never writes `.plans/<ID>-review.md` or `.plans/<ID>-impl-review.md`. Those files exist only
-when a developer runs a review skill locally. Each review job uploads its JSON as an artifact (`plan-review`
-or `impl-review`). The `report` job downloads all `*-review` artifacts with `merge-multiple` into `out/`,
-so the files are read as `out/plan.json` and `out/impl.json`, and it posts one comment. Neither review job
-can block a merge; see [App Check Pipeline](../operations/app-check-pipeline.md).
+when a developer runs a review skill locally. Each review job uploads its JSON as an artifact named
+`<kind>-<reviewer>-review` (for example `plan-claude-review` or `impl-openai-review`). The `report` job
+downloads all `*-review` artifacts with `merge-multiple` into `out/`. `app-report.mjs` then reads the files
+`out/<kind>-<reviewer>.json` (`plan-claude.json`, `plan-openai.json`, `impl-claude.json`, `impl-openai.json`)
+and builds one PR comment and the metrics. Neither review job can block a merge; see
+[App Check Pipeline](../operations/app-check-pipeline.md).
 
 ## Invariants and failure modes
 
@@ -416,8 +447,9 @@ can block a merge; see [App Check Pipeline](../operations/app-check-pipeline.md)
   Nothing in the tool configuration checks them; the plan review is the checkpoint that does.
 - **File scope for implementation is advisory.** `rez-implement` can edit any file. Scope discipline
   depends on the plan and on the implementation review.
-- **Reviews are read-only in CI.** The CI tool list has no Write or Edit, and the prompt says to return
-  results only as JSON. This is why CI output is an artifact and not a `.plans/` file.
+- **Reviews are read-only in CI.** The Claude CI tool list has no Write or Edit, and the Copilot run denies
+  shell and write tools; both prompts say to return results only as JSON. This is why CI output is an artifact
+  and not a `.plans/` file.
 - **CI reviews judge a PR with the base-branch rules.** A PR cannot change the skill text that reviews it;
   a change to a review skill is applied only after it reaches the base branch.
 - **Ticket lookup can fail.** When no ticket is found, `rez-plan-review` is told to review the plan
@@ -438,9 +470,11 @@ can block a merge; see [App Check Pipeline](../operations/app-check-pipeline.md)
 - The review wording, severity definitions and verdict rules are all in the `SKILL.md` files. A new
   verdict or severity needs a matching change in `schemas/review-verdict.json` and in the eval rubrics,
   or the CI record and the human-facing file will diverge.
-- The model and budget for CI reviews come from the `REVIEW_MODEL` environment variable (defaulted in the
-  script) and `REVIEW_BUDGET_USD` (set from the repository variable in the workflow, defaulted to 0.5).
-- For the surrounding ticket workflow, see [Ticket to PR](../workflows/ticket-to-pr.md). For the wider skill
+- The CI models are set per reviewer: `REVIEW_MODEL` for Claude, `REVIEW_MODEL_2` for Copilot, with the
+  `model:` label overrides described above. The Claude budget is `REVIEW_BUDGET_USD` (defaulted to 0.5) and the
+  Copilot cap is `REVIEW_COPILOT_MAX_CREDITS` (defaulted to 1).
+- For the surrounding ticket workflow, see [Ticket to PR](../workflows/ticket-to-pr.md). For the local
+  delivery step that follows an approved change, see [rez-delivery](./rez-delivery.md). For the wider skill
   format and evaluation, see [Skill Contract](../concepts/skill-contract.md) and
   [Eval Harness](../architecture/eval-harness.md). The full skill inventory is in
   [Skill Catalog](./skill-catalog.md).

@@ -6,7 +6,7 @@ tags: [skills, lint, eval, contract, frontmatter, cases-yaml, security]
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-b27de6cbc17c225c5a526564
     resource: repo://.github/workflows/skill-check.yml
@@ -32,9 +32,11 @@ sources:
     resource: repo://scripts/report.mjs
   - id: openwiki-source-b9219e1abc7e176bf422726c
     resource: repo://scripts/run-eval.mjs
+  - id: openwiki-source-b0e34df01d3fb0a99df0ea6e
+    resource: repo://scripts/security-review.mjs
   - id: openwiki-source-6424660703e36ee75d6f59cc
     resource: repo://test/lint.test.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 
@@ -273,20 +275,23 @@ trusted base checkout. Several runner details matter for skill authors:
 
 ## CI gate
 
-`.github/workflows/skill-check.yml` is triggered by `pull_request_target` for pull requests to `main`
-(paths under `openwiki/**` are excluded). The workflow checks the PR head out as data into `pr/` and
-runs the scripts from the trusted base-commit checkout. Only the security and eval steps receive
-`ANTHROPIC_API_KEY`. The jobs are:
+`.github/workflows/skill-check.yml` is triggered by `pull_request_target` for pull requests to `main`,
+`workshop-a` and `workshop-b` (types `opened`, `synchronize` and `reopened`). Its path filter matches all
+paths except `openwiki/**`, although `openwiki/INSTRUCTIONS.md` is listed back in. The workflow checks the
+PR head out as data into `pr/` and runs the scripts from the trusted base-commit checkout. Only the
+security and eval steps receive `ANTHROPIC_API_KEY`. The jobs are:
 
 1. **detect**: `changed-skills.mjs` lists skills changed under `plugins/<plugin>/skills/<name>/`. The
    job is skipped only for same-repository PRs from the `openwiki/update` branch.
 2. **lint**: `lint-skill.mjs` from the trusted checkout runs on each changed skill; its JSON output is
    uploaded as an artifact.
-3. **security**: a model-based review runs after lint. The workflow has no label or same-repository
-   condition for this job.
-4. **eval**: `eval-preflight.mjs` validates the inputs before any model call; its errors go to
-   `eval-errors.txt`. The eval step runs only when the security job succeeded, one skill at a time, and
-   uses the baseline comparison when the skill exists on the base commit.
+3. **security**: `security-review.mjs` runs a model-based review of each changed skill. The job needs
+   `lint`, so it is skipped when lint does not succeed. The review is read-only: the model is run in bare
+   mode with only `Read`, `Grep` and `Glob`. The job has no label or same-repository condition.
+4. **eval**: the job needs `detect` and `security`, and its `if: always()` condition lets it run after a
+   security failure. `eval-preflight.mjs` validates the inputs before any model call; its errors go to
+   `eval-errors.txt`. The eval step itself runs only when the security job succeeded, one skill at a time,
+   and uses the baseline comparison when the skill exists on the base commit.
 5. **report**: `report.mjs` builds the PR comment and `metrics.json`.
 6. **gate**: fails if detection failed, if lint did not succeed, or if the security job did not succeed.
    It does not read the eval result.

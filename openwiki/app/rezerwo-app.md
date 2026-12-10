@@ -5,7 +5,7 @@ description: Overview of the Rezerwo practice booking application in app/ (.NET 
 tags: [rezerwo, overview, api, frontend, setup, checks, tickets, sqlite]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T04:36:42.495Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-70bcef2e30b2acdb66b7a104
     resource: repo://app/.claude/hooks/hook-blokada-prod.ps1
@@ -55,6 +55,14 @@ sources:
     resource: repo://app/api/src/Rezerwo.Api/Rooms/RoomModels.cs
   - id: openwiki-source-df7cd3237e7130b8aefba319
     resource: repo://app/api/src/Rezerwo.Api/Rooms/RoomsController.cs
+  - id: openwiki-source-3ba9e6ca9bb913bcb20c83c5
+    resource: repo://app/api/tests/Rezerwo.Api.Tests/ApiFactory.cs
+  - id: openwiki-source-687063dc1506fe6e7f594c20
+    resource: repo://app/api/tests/Rezerwo.Api.Tests/BookingAccessTests.cs
+  - id: openwiki-source-3738ab205b1aaead4af980a7
+    resource: repo://app/api/tests/Rezerwo.Api.Tests/BookingRulesTests.cs
+  - id: openwiki-source-cac6d2164a843f79ccd0b999
+    resource: repo://app/api/tests/Rezerwo.Api.Tests/MaintenanceTests.cs
   - id: openwiki-source-929156abd2e7648db0638942
     resource: repo://app/api/tools/DbAdmin/Program.cs
   - id: openwiki-source-298497c66b1b2ab94fdfa16d
@@ -73,20 +81,25 @@ sources:
     resource: repo://app/web/package.json
   - id: openwiki-source-a8e64b7b672e6333ce765fab
     resource: repo://app/web/packages/api-client/src/index.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T04:36:42.495Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # Rezerwo Application in app/
 
 Rezerwo is a practice room-booking application for offices in Warsaw and Lisbon. In this workshop repository it lives in `app/`, next to the skills, plans and CI at the repository root. It is a training sandbox for the skill workflow, not a production system: its "prod" database (`prod.db`) is a local SQLite file, and the configuration secrets are fake values with the `FAKE-` prefix. The application has two parts: an ASP.NET Core 10 API in `app/api/` (Dapper over SQLite) and an npm workspace in `app/web/` with an employee booking app, an office-manager dashboard and shared packages.
 
-Work items are in `app/tickets/`, and those tickets are written in Polish. Documentation and plans are written in English. The current ticket set is epic [REZ-100](../../app/tickets/REZ-100.md) and its API task [REZ-101](../../app/tickets/REZ-101.md), which is not implemented yet. Earlier tasks in `app/archive/prior-tickets/` are spare material, not current work.
+Work items are in `app/tickets/`, and those tickets are written in Polish. Documentation and plans are written in English. The current ticket set is epic [REZ-100](../../app/tickets/REZ-100.md) and its API task [REZ-101](../../app/tickets/REZ-101.md), which is not implemented yet. Earlier tasks in `app/archive/prior-tickets/` are spare material, not current work. Ticket work follows the [Ticket to PR workflow](../workflows/ticket-to-pr.md).
 
 ## Setup and checks
 
 - Requirements: the .NET SDK 10 with the .NET 10 and ASP.NET Core 10 runtimes for the API, and Node.js 22 or later with npm for the web part. Docker and a database server are not needed.
 - Run everything from `app/`. `./setup.sh all` (or `api` / `web`) checks requirements, restores and builds the API solution, runs `dotnet run --project api/tools/DbAdmin -- validate-config`, starts the API against `dev.db` and `prod.db` until it listens, and runs `npm ci` in `web/`.
-- `./check.sh all` runs `dotnet build` and `dotnet test` on the API solution, then `npm run check` in `web/`, which runs a TypeScript typecheck in each workspace followed by Vitest.
+- `./check.sh all` runs `dotnet build` and `dotnet test` on the API solution, then `npm run check` in `web/`, which runs a TypeScript typecheck in each workspace followed by Vitest. The pipeline is described in [App check pipeline](../operations/app-check-pipeline.md).
+
+## Tests
+
+- API tests are NUnit tests in `api/tests/Rezerwo.Api.Tests/`. `ApiFactory` runs the API in the `Testing` environment against a temporary SQLite file with a fake clock. Key suites are `BookingRulesTests`, `BookingAccessTests`, `MaintenanceTests` and `HttpSmokeTests`.
+- Web tests are Vitest tests in `apps/booking/__tests__`, `apps/admin/__tests__` and `packages/api-client/src/index.test.ts`.
 
 ## How the parts connect
 
@@ -118,6 +131,7 @@ Seed data differs by database: `prod.db` gets 1976 historical bookings, and `dev
 - Lead time: the minimum-notice check in `BookingService.Create` subtracts a Lisbon wall-clock time from a Warsaw wall-clock time. For Lisbon rooms this shifts the result by one hour, so a booking may start up to 30 minutes before the current time and still pass.
 - Authorization: any signed-in employee can change another user's booking through `PUT /bookings/{id}`, and `GET /bookings/{id}` returns the full record to any signed-in user. Treat both as known gaps, not intended behavior.
 - `AccessService` is registered in the DI container but never called; booking access checks are inline in the controller and service.
+- Overlap test: the overlap case in `BookingRulesTests` wraps its assertion in `try`/`catch (Exception)`, so it cannot fail. The `booking_conflict` (409) rule therefore has no effective test in that file.
 - REZ-101 asks for a weekly booking count per room. The current room model has no such field, so the feature is still open.
 
 ## Links

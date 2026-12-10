@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b677f6962dbecdd773ed3bed3998a0affe175fb2d29a7b47ccb2b480dc891cc0",
+  "pageVersion": "sha256:c3ef651dc04654c6401dd9fd87242665fbde997a84693b4a9757f9b80a2459d2",
   "claims": [
     {
       "id": "claim_e168b84878324c589f6b74d26acc8f15",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://CONTRIBUTING.md",
@@ -18,11 +18,11 @@
     },
     {
       "id": "claim_7a447bc2b7c748ee96ed849c29c8c75b",
-      "statement": "changed-skills.mjs selects only directories matching plugins/<plugin>/skills/<name> that contain changes in the PR diff; a PR that touches no skill directory yields count 0, skips lint, security and eval, and the gate passes.",
+      "statement": "changed-skills.mjs selects a skill when a changed file lies under plugins/<plugin>/skills/<name>/ and that directory still exists in the PR head; a PR that touches no existing skill directory yields count 0, skips lint, security and eval, and the gate passes.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/changed-skills.mjs",
@@ -50,7 +50,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/lint-skill.mjs",
@@ -102,13 +102,13 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
     {
       "id": "claim_c2fbf3efeb424a65884dd9408d18d360",
-      "statement": "The README states that the eval result is information for the author and reviewer and not a merge condition, and CODEOWNERS requires owner review for changes under .github/, scripts/, prompts/, schemas/, fixtures/ and package.json.",
+      "statement": "The README states that the eval result is information for the author and reviewer and not a merge condition; CODEOWNERS requires owner review for changes under .github/, .claude/, app/.claude/, scripts/, prompts/, schemas/, fixtures/, package.json and package-lock.json.",
       "evidence": [
         {
           "resource": "repo://.github/CODEOWNERS",
@@ -116,7 +116,7 @@
         },
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:46084a42cf3fe1999be182215168a00e0fdbe9bedec8349207883b597683b139"
+          "version": "repo-file-v1:sha256:e4f7bc20a363388cfca9ac5cccef78080b99abfeac3f727cea26dc718eca0d05"
         }
       ]
     },
@@ -132,11 +132,11 @@
     },
     {
       "id": "claim_94167df25e224b1589ae0c5b8e19bd0d",
-      "statement": "The security job runs for every PR that changes a skill on each opened, synchronize and reopened event, with no label or repository condition, so every such push costs one security model call per changed skill.",
+      "statement": "The security job runs for every PR that changes a skill on each opened, synchronize and reopened event, with no label or repository condition; it starts only after the lint job succeeds, so each such push that passes lint costs one security model call per changed skill.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -146,17 +146,17 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
     {
       "id": "claim_c19df0c92eb74150b703d57037ddf73a",
-      "statement": "run-eval.mjs chooses the baseline mode when the skill's SKILL.md exists in the base checkout (trusted) and the without-skill mode otherwise; the candidate is always read from the PR checkout and the baseline from the base commit.",
+      "statement": "The eval step passes --baseline trusted/<skill> to run-eval.mjs only when the base checkout contains that skill's SKILL.md; run-eval.mjs then runs in baseline mode, otherwise in without-skill mode. The candidate is always read from the PR checkout.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/run-eval.mjs",
@@ -170,7 +170,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/run-eval.mjs",
@@ -228,7 +228,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -244,11 +244,11 @@
     },
     {
       "id": "claim_b6a1445ce0db4584a481492eb5fbcc2e",
-      "statement": "The skill-check workflow runs on pull_request_target for PRs to main on opened, synchronize and reopened events only, with no labeled trigger. No job reads or removes the run-eval label, so the pushes alone decide whether the security and eval steps run.",
+      "statement": "The skill-check workflow runs on pull_request_target for PRs to main, workshop-a and workshop-b on opened, synchronize and reopened events only, with no labeled trigger, and its paths filter excludes openwiki/** except openwiki/INSTRUCTIONS.md. No job reads or removes the run-eval label, so the pushes alone decide whether the security and eval steps run.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -258,7 +258,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -268,7 +268,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/report.mjs",
@@ -278,7 +278,7 @@
     },
     {
       "id": "claim_d2a1ed4bf86e4bd09ca34d9454a20bdc",
-      "statement": "Skill selection is derived from changed file paths: any changed file under plugins/<plugin>/skills/<name>/ selects that skill, changes outside skill directories select none, and skill paths are restricted to lowercase letters, digits and hyphens before they reach workflow commands.",
+      "statement": "Skill selection is derived from changed file paths: a changed file under plugins/<plugin>/skills/<name>/ selects that skill if the directory still exists in the PR head; changes outside skill directories select none, and skill paths are restricted to lowercase letters, digits and hyphens before they reach workflow commands.",
       "evidence": [
         {
           "resource": "repo://scripts/changed-skills.mjs",
@@ -320,7 +320,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/lib/sandbox.mjs",
@@ -342,7 +342,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -352,7 +352,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/eval-preflight.mjs",
@@ -363,10 +363,38 @@
           "version": "repo-file-v1:sha256:ed3af6fa25b0bf4e32921b7b05555ea464c9aee7048cd7e05eb63d77a6e5fd55"
         }
       ]
+    },
+    {
+      "id": "claim_123b2c784b084331ae826cc5c4d5e1d7",
+      "statement": "The report job sends metrics.json to Langfuse through to-langfuse.mjs only when the Langfuse public and secret keys are set, and the gate job does not depend on the report job, so a Langfuse send error does not change the gate result.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/skill-check.yml",
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
+        },
+        {
+          "resource": "repo://scripts/to-langfuse.mjs",
+          "version": "repo-file-v1:sha256:576092fd449b322c26dfc3ed534137ab37c6f7ec374008d1d4f70cd34127a760"
+        }
+      ]
+    },
+    {
+      "id": "claim_25fe36861e6c40b4a9b31c47218a2923",
+      "statement": "A rejection by eval-preflight.mjs fails the eval validation step, which prevents the model eval step from running in that workflow run, so no model call is made for the changed skills of a rejected eval input.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/skill-check.yml",
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
+        },
+        {
+          "resource": "repo://scripts/eval-preflight.mjs",
+          "version": "repo-file-v1:sha256:7780ec18753a03c251d4d31d2cba7a98a35a39fb164d8e374fb3f2f2313fedd5"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

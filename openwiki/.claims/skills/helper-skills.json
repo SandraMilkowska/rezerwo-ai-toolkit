@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:18ef1e566381eb88e662d4e5843856a7b86b224d825583fc496dab9b45b825b1",
+  "pageVersion": "sha256:48175ed96ad2dffe7cf754aee3622257bf1055fa3945fc5fb4044c4321afdf31",
   "claims": [
     {
       "id": "claim_f22a023ea484446ead447762b1133ec7",
@@ -107,8 +107,12 @@
       "statement": "The README places pr-description as the last step of the manual ticket flow after rez-implement, and lists tests-from-criteria and decision-record only as helper skills outside that chain.",
       "evidence": [
         {
-          "resource": "repo://README.md#L26-L72",
-          "version": "repo-lines-v1:sha256:fb00cbb474154b132a91af1a9c4b005fbd47db068faa879eafe334186bcd3d8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMTJkM2Y0OGUxMDBmYmQ0NWQxYTE1OTM2MDlkNmIwMDkyMzM4ZDMyMGI3MzMzMGM4ZGQyMzQyNGI1MTg2OGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNWZkNzY1Zjk2ZjM2ODhkODkzZWI4NjZkMWZlYTgzYzJlNmEzODZjNzVhYzNhYjAwMzJlNGM4NTg4N2RjZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkMjIxZWY0MGU1MDVlMjk3NjRjMWE5ZDIxNmY5NTViMDE3YTAzMzM1ZWY4YjUwOGViYjE5ZWU5MzJjNzI2ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzMzg4M2E5M2QzZDdkOGEzNWFhZjIxZTNjYmM2YzZkOTRjZGQ3M2U5NGJjMWYxOTg0YzJkMmZiMTdmZDdlODMifQ"
+          "resource": "repo://README.md#L35-L37",
+          "version": "repo-lines-v1:sha256:d8d554738cebc567afdc6272ed474cf2e7b23e7d35460677951fe9da653fe3c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzBhODJkMzRiMmNhMzQ1ZDc3NjJkOWE1ODdkZTg0NDU2MGM1NWQ4NmZiZjFhNmUzZWFhZDJkODI1YWViOTZlYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGUyZmM0Y2ZkZjdjNWVhNjQ4Y2Q1MDNiNmM5N2UxZjUwY2RiNGY3ZTE0YzFkZjZjNWIwMmFlYzdiM2I1MjJlNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTc2NDc5MGU0NzZjMmIwM2Y1MmU1YzMwMjNmMjFhYmJiN2YzNTU3ZWU2MDY4ZTA2NzcwMjVmZWYxNWM5YTRhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmZhZTgwYjNhOWVjMTA2NTFkNmI2ZDc4ZGZiMWU3ZDRlMDg4Y2FlZGY1YzEzN2YyMmZlMzExYjhkZTM5NDM0YiJ9"
+        },
+        {
+          "resource": "repo://README.md#L79-L79",
+          "version": "repo-lines-v1:sha256:18e68e7f6b8101ddf0f67716bfcf24aa08bf2d4c0250ad5eebd2d393ebd929e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThlNjhlN2Y2YjgxMDFkZGYwZjY3NzE2YmZjZjI0YWEwOGJmMmQ0YzAyNTBhZDVlZWJkMmQzOTNlYmQ5MjllNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMThlNjhlN2Y2YjgxMDFkZGYwZjY3NzE2YmZjZjI0YWEwOGJmMmQ0YzAyNTBhZDVlZWJkMmQzOTNlYmQ5MjllNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2E2YTFiYzAxNDViNTg0NDA4ZjQwYmFhZTk3OTk0NDdjODlmNjFhNzRkYzQ1ODkwOGMwMjNmYjhiNjhmYTAxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTEzMWFhOTUzZDk3NTgyYjViMDE5NjlmMzgwMzg1YjY4MDk1YmE0NzI2MWEyNjEwNmJmMGI5MjQzZDRkZTUyOCJ9"
         }
       ]
     },
@@ -127,7 +131,7 @@
       "statement": "Among the helper skills, only pr-description is invoked by another skill in the repository; tests-from-criteria and decision-record are not called by rez-delivery or any other rez-* skill and are used standalone.",
       "evidence": [
         {
-          "resource": "repo://README.md#L26-L36",
+          "resource": "repo://README.md#L27-L37",
           "version": "repo-lines-v1:sha256:be9255f42f94193691f487b01319cc88c8c82ea667e0e6820be290437f909702:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMTJkM2Y0OGUxMDBmYmQ0NWQxYTE1OTM2MDlkNmIwMDkyMzM4ZDMyMGI3MzMzMGM4ZGQyMzQyNGI1MTg2OGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMmZjNGNmZGY3YzVlYTY0OGNkNTAzYjZjOTdlMWY1MGNkYjRmN2UxNGMxZGY2YzViMDJhZWM3YjNiNTIyZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkMjIxZWY0MGU1MDVlMjk3NjRjMWE5ZDIxNmY5NTViMDE3YTAzMzM1ZWY4YjUwOGViYjE5ZWU5MzJjNzI2ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmYWU4MGIzYTllYzEwNjUxZDZiNmQ3OGRmYjFlN2Q0ZTA4OGNhZWRmNWMxMzdmMjJmZTMxMWI4ZGUzOTQzNGIifQ"
         },
         {
@@ -183,7 +187,7 @@
       "statement": "The README's manual ticket flow runs rez-plan, then rez-plan-review, then rez-implement, and then opening the PR with pr-description; it does not list rez-implementation-review, which only the automated rez-delivery flow runs.",
       "evidence": [
         {
-          "resource": "repo://README.md#L62-L62",
+          "resource": "repo://README.md#L79-L79",
           "version": "repo-lines-v1:sha256:18e68e7f6b8101ddf0f67716bfcf24aa08bf2d4c0250ad5eebd2d393ebd929e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThlNjhlN2Y2YjgxMDFkZGYwZjY3NzE2YmZjZjI0YWEwOGJmMmQ0YzAyNTBhZDVlZWJkMmQzOTNlYmQ5MjllNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMThlNjhlN2Y2YjgxMDFkZGYwZjY3NzE2YmZjZjI0YWEwOGJmMmQ0YzAyNTBhZDVlZWJkMmQzOTNlYmQ5MjllNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2E2YTFiYzAxNDViNTg0NDA4ZjQwYmFhZTk3OTk0NDdjODlmNjFhNzRkYzQ1ODkwOGMwMjNmYjhiNjhmYTAxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTEzMWFhOTUzZDk3NTgyYjViMDE5NjlmMzgwMzg1YjY4MDk1YmE0NzI2MWEyNjEwNmJmMGI5MjQzZDRkZTUyOCJ9"
         },
         {
@@ -205,6 +209,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

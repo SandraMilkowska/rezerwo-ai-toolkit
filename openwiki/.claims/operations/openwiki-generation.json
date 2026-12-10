@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b39aedf489d6b471cb9a1c8cf2d8f1f94f1ea1eae538305992b8173d4940ecd3",
+  "pageVersion": "sha256:c7ac7f9cbba6882b80e43819ee8d76c0020060f256b09b74b9c5c6be20a55f87",
   "claims": [
     {
       "id": "claim_083efa44e33643afbda218601dbd9a42",
@@ -215,7 +215,7 @@
       "statement": "The app-check, skill-check, and langfuse-pr-closed workflows skip their jobs for same-repository pull requests whose head branch is openwiki/update, so the generated documentation pull request runs no skill or application checks.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/app-check.yml#L30-L30",
+          "resource": "repo://.github/workflows/app-check.yml#L35-L35",
           "version": "repo-lines-v1:sha256:bddd2d44df9f9e39bb8cef7eb6f19f07ea0c7753674c0db3afa822de8d39925b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRkZDJkNDRkZjlmOWUzOWJiOGNlZjdlYjZmMTlmMDdlYTBjNzc1MzY3NGMwZGIzYWZhODIyZGU4ZDM5OTI1YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRkZDJkNDRkZjlmOWUzOWJiOGNlZjdlYjZmMTlmMDdlYTBjNzc1MzY3NGMwZGIzYWZhODIyZGU4ZDM5OTI1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzY5OWE2YmVhNzMzNjBkMGYzNjJjOGY2ZGEzNmQzMTdkMDgyYjk1NjE3MWI3ZTBjOTU5OTBlODFiNzQ0OThmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjFkMTZhY2ZkMDU3NjBhNzIwNzMxZWRjNDI0MDY2ZGFjMWJjZjlmMDQ5Mzg2NDM3Mzk1YjY0ZGFhM2ViYjg2MCJ9"
         },
         {
@@ -259,10 +259,24 @@
           "version": "repo-lines-v1:sha256:b6bc0829566291b0d42e35c364f085640b534b125537dbf9f82f1517b9d698a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EyYzg4ZmU0OTNjNTdhNzJlNzUyODlkZWM1OTUxNzMwZDU4MzQzM2MzOTc3OTIwNDJmZDMxMGM1MGE5MTkzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQxYWRlZjYzZmE5ODA0ZDBhYjZjZTVkMWE4N2M2Nzk5ZTQ0NTYyMGM3ZWNjM2FmMTk5MTZjNmJlYWZlZWY1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDNlNzhlNTkxYTc3NTAwMjA1ODZjODA4ODc3OTMzYjNhMjljNTJlYWUzOGJkODg4ODkzZWFiNmU1YmIxNjdhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGU0MzJiNWU1ODE5NzIyNTFmMDA2NzUyM2MyMjQ2YTJlZDllM2Q1NDM3ODJiN2Q2NGQ5ZWI3M2JmOTQ3MzVlYyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_c08ce71122ec4e768a2e9c3117d84b11",
+      "statement": "During an update run, the Claims validation runs before the no-op decision; the update skips model calls only when the Claims check reports no issues, the page manifest covers every planned page, the recorded last-update status is complete, the worktree has no meaningful changes, and commits since the recorded gitHead touch only openwiki/ or ignored paths. An interrupted record never permits a skip.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/openwiki/node_modules/openwiki/dist/agent/utils.js#L41-L100",
+          "version": "repo-lines-v1:sha256:18af598d5c9050ba3ecc4c8aae1b0b0987b48e0954de8a7d711779c48b73ef3a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNDc5ZDM1NDIxYWZkNzg4YWMyOTM1YTZhM2UyMTEwYjgxZWFlN2I0Y2NhNTE1ZWQxMDcxMWI1NzBiOGQxY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiOWIzNzZjNzU5ZWI4N2E5Y2E2NTAzYTIwNTM1YjQxNDFkOGZiODJhZmNjMzM5NWRiNGFiZWFlNDA2OWQyM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4MGNlYjlmMGExNjBjMDIwYjZhMDNkMGEwM2FjNjczMDY4NWRiZGY0ZjRmMTcyNTI2MTBmNTFjOGZmOTAwMzAifQ"
+        },
+        {
+          "resource": "repo://scripts/openwiki/node_modules/openwiki/dist/generation/repository-run.js#L141-L170",
+          "version": "repo-lines-v1:sha256:c989a133ae61b06e1fd89f880321eff7386dd9c136864c81a4c62309ed41cd71:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNDYyYmQ4NWVhMzUyMjgyMmE5YWQzZWIyNDA5OWIwMzJhMWI2MjdiZWNmZDdjNTgzMWU5OTI3ZDRiYWM0MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZThjNzUxMDJjNGRmOGExYTZmOGIzMjg0NDM5NTRiNWM4Zjg1MWNjNTg5ZjcyZWY4NjdiOTA1NTVkZTNlMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4OWEyYWRhYjMxZmIxZTZlZDJiNTUwMGM0Y2NjNGY1ZTY5ZWQ4OGNhYTljYjQ5YmQyY2ZlZDU4MDM4ODFhMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiNGQ2M2MwMzEwZGNmOGVkMzgwYTQyMTFmYzc0NWFiNGI1ZWJmYmZhNGM1OTg3MDAwMmY1YTVlMTEwZmRmYTgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

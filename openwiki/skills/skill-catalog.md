@@ -5,7 +5,7 @@ description: Catalog of the eight skills in the rezerwo-skills Claude Code plugi
 tags: [skills, claude-code, plugin, sdlc, catalog, installation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-09160a15c85836458c6d2077
     resource: repo://.claude-plugin/marketplace.json
@@ -47,7 +47,7 @@ sources:
     resource: repo://scripts/changed-skills.mjs
   - id: openwiki-source-ba916ab094314f1f0c341910
     resource: repo://scripts/lint-skill.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # Skill catalog for rezerwo-skills
@@ -90,8 +90,9 @@ Details in the table that matter in practice:
 ## The SDLC path and its orchestrator
 
 The four SDLC skills are meant to run in order: plan, plan review, implementation, implementation review.
-Each step writes an artifact that the next step reads. The plan and the reviews live in `.plans/`, and the
-repository README says they are part of the pull request. `rez-delivery` drives this order for one ticket,
+Each step hands its result to the next. The plan and both reviews are files in `.plans/`, and the
+repository README says they are part of the pull request. `rez-implement` writes no file in `.plans/`: it
+changes code and tests in the repository, and `rez-delivery` collects those changes for the implementation review. `rez-delivery` drives this order for one ticket,
 passing files between the steps and reporting to the user. The flow is also used in the team's workshop
 exercise described in the [ticket-to-PR workflow](../workflows/ticket-to-pr.md).
 

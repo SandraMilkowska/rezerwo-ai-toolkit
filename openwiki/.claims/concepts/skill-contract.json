@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e9f150c45fcaecc73cef329f84102a9260231d889782cb0190c02f733488e5c5",
+  "pageVersion": "sha256:c6f3b1376b473b97e8a2204329b48baec9389a40c3072ea8921643ea02dd5283",
   "claims": [
     {
       "id": "claim_acdb14b55f7f4efc93fae08837194eab",
@@ -180,15 +180,11 @@
     },
     {
       "id": "claim_539b9ee0119a414a8f1c30ed2382748c",
-      "statement": "The skill-check workflow runs changed-skill detection, lint and a model-based security review on each changed skill; the eval job runs after the security job succeeds and has no run-eval label or same-repository condition. A lint block, or a security block or error, makes the gate job fail; eval scores are reported in the PR comment but do not change the gate verdict.",
+      "statement": "In the skill-check workflow, the detect job feeds lint, and security runs only after lint succeeds (it needs lint). The eval job needs detect and security and uses if: always(), so it can run after a security failure, but its eval step runs only when security succeeded. The gate job fails when detection fails, when lint does not succeed, or when security does not succeed; a lint block, or a security block or error, therefore fails the gate. The gate does not read eval results, and eval scores appear only in the PR comment.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
-        },
-        {
-          "resource": "repo://scripts/changed-skills.mjs",
-          "version": "repo-file-v1:sha256:2e77ad943b996dc2f3ae66d2b1a24c2344c47218e60fc5615bc08138e1ddd497"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/report.mjs",
@@ -272,7 +268,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/changed-skills.mjs",
@@ -286,7 +282,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/eval-preflight.mjs",
@@ -320,11 +316,11 @@
     },
     {
       "id": "claim_fa95eb38f11544a8857da1d6b5b7a732",
-      "statement": "The skill-check workflow runs on pull_request_target for pull requests to main, checks out the PR head as data into pr/ while running the scripts from the base-commit checkout, skips the detect job only for same-repository PRs from the openwiki/update branch, and passes ANTHROPIC_API_KEY only to the security and eval steps.",
+      "statement": "The skill-check workflow runs on pull_request_target for pull requests to main, workshop-a and workshop-b (opened, synchronize and reopened), with a path filter that excludes openwiki/** except openwiki/INSTRUCTIONS.md. It checks the PR head out as data into pr/ while running the scripts from the base-commit checkout, skips the detect job only for same-repository PRs from the openwiki/update branch, and passes ANTHROPIC_API_KEY only to the security and eval steps.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -337,10 +333,24 @@
           "version": "repo-file-v1:sha256:ced4cf8c196d1ea139a8aa36a1c4d45f257aa4a55ab8dedb1b290a5b06589dcd"
         }
       ]
+    },
+    {
+      "id": "claim_39be3596ef174f5fa891ed792c0c8e29",
+      "statement": "The CI security review runs scripts/security-review.mjs, which invokes the model in bare mode with only Read, Grep and Glob tools and a JSON-schema verdict, so the review cannot run Bash or network tools.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/skill-check.yml",
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
+        },
+        {
+          "resource": "repo://scripts/security-review.mjs",
+          "version": "repo-file-v1:sha256:844b4726ff89d07eca6e86b7fd823309de50e3dec55a30717445f0f3a288feb4"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

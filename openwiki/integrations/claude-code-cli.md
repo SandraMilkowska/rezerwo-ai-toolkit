@@ -1,16 +1,20 @@
 ---
 type: integration
 title: Claude Code CLI integration in CI scripts
-description: How the CI scripts run `claude -p` through runClaude, including flags, tool restrictions, bare mode, deny settings, stream-json parsing, captured skill and denied-tool data, budgets, the CLAUDE_BIN override, and the Claude Code version pinned in the workflows.
-tags: [claude-code, cli, stream-json, ci, sandbox, skills, github-actions]
+description: How the CI scripts run `claude -p` through runClaude, including flags, tool restrictions, bare mode, deny settings, stream-json parsing, captured skill and denied-tool data, budgets, the CLAUDE_BIN override, the Claude Code version pinned in the workflows, and the manual /onboard demo with its ping.sh hook.
+tags: [claude-code, cli, stream-json, ci, sandbox, skills, github-actions, onboarding]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-09160a15c85836458c6d2077
     resource: repo://.claude-plugin/marketplace.json
+  - id: openwiki-source-7e4fe017dcca354288e6e2bd
+    resource: repo://.claude/hooks/ping.sh
   - id: openwiki-source-1fe463fcf07912e5cdbb5a91
     resource: repo://.claude/settings.json
+  - id: openwiki-source-a0abf8b3ea92b9e0014e5b8d
+    resource: repo://.claude/skills/onboard/SKILL.md
   - id: openwiki-source-a93685e987641a3295111897
     resource: repo://.github/workflows/app-check.yml
   - id: openwiki-source-b27de6cbc17c225c5a526564
@@ -23,6 +27,10 @@ sources:
     resource: repo://scripts/agent-review.mjs
   - id: openwiki-source-055d5583f92f94b19fde9794
     resource: repo://scripts/lib/claude.mjs
+  - id: openwiki-source-6577694b83871957502f3e7b
+    resource: repo://scripts/lib/copilot-review.mjs
+  - id: openwiki-source-ed564a477d304253ef0915e4
+    resource: repo://scripts/lib/review-models.mjs
   - id: openwiki-source-5f65992c08f424363e48d3b7
     resource: repo://scripts/lib/sandbox.mjs
   - id: openwiki-source-ba916ab094314f1f0c341910
@@ -31,7 +39,7 @@ sources:
     resource: repo://scripts/run-eval.mjs
   - id: openwiki-source-b0e34df01d3fb0a99df0ea6e
     resource: repo://scripts/security-review.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # Claude Code CLI integration in CI scripts
@@ -48,7 +56,7 @@ The surrounding CI pipeline is described in [CI Scripts Toolchain](../architectu
 
 `runClaude` picks the executable with `process.env.CLAUDE_BIN || "claude"`. `CLAUDE_BIN` therefore overrides the binary path. It is read on every call and is not a credential. The lint step does not touch it: `lint-skill.mjs` never calls `claude`, and the lint job in `skill-check.yml` installs no CLI and receives no `ANTHROPIC_API_KEY`.
 
-The version is pinned with `CLAUDE_CODE_VERSION: "2.1.340"` in the `env` block of both `skill-check.yml` and `app-check.yml`. Each job that runs the model installs the CLI globally with `npm i -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"`. Jobs without model steps do not install it:
+The version is pinned with `CLAUDE_CODE_VERSION: "2.1.340"` in the `env` block of both `skill-check.yml` and `app-check.yml`. Each job that runs the model installs the CLI globally with `npm i -g --no-audit --no-fund "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"`. Jobs without model steps do not install it:
 
 | Workflow | Job or step | Uses the model |
 |---|---|---|
@@ -82,7 +90,7 @@ Each caller passes its own tool allow list, budget, timeout, and optional schema
 | `run-eval.mjs` candidate and reference | `Skill`, `Read`, `Grep`, `Glob`, `Write(./**)`, `Edit(./**)` | `EVAL_CASE_BUDGET_USD`, 0.5 | default 300 s | none; project settings come from the fixture copy |
 | `run-eval.mjs` judge | none (`--allowedTools` omitted, `--tools` empty) | fixed 0.2 | 120 s | `bare: true`, `judge-verdict.json` schema, model `EVAL_JUDGE_MODEL`, default `claude-haiku-5-5` |
 
-Models default to `claude-sonnet-5-5` through `REVIEW_MODEL`, `SECURITY_MODEL`, and `EVAL_MODEL`.
+Models default to `claude-sonnet-5-5` through `REVIEW_MODEL`, `SECURITY_MODEL`, and `EVAL_MODEL`. For Claude reviews, `reviewModel()` in [`scripts/lib/review-models.mjs`](../../scripts/lib/review-models.mjs) lets a PR label override `REVIEW_MODEL`: exactly one of `model:haiku`, `model:opus`, or `model:sonnet` selects `claude-haiku-5-5`, `claude-opus-5-5`, or `claude-sonnet-5-5`. If several different model labels are present, the configured `REVIEW_MODEL` is used. The app-check workflow passes the PR labels to the script as `REVIEW_LABELS`. The eval judge model is set by `EVAL_JUDGE_MODEL`, which defaults to `claude-haiku-5-5`.
 
 ### Arguments
 
@@ -139,7 +147,7 @@ Each model-running script works on a copy and never on the checkout that holds t
 
 Per-script preparation differs:
 
-- **`agent-review.mjs`** copies the pull request checkout into a fresh directory under `workRoot()`. It skips `.git`, `node_modules`, and symbolic links. It removes `.claude`, `.github`, and `.mcp.json`, then calls `writeAgentSettings`. It also passes the same deny rules inline with `--settings`.
+- **`agent-review.mjs`** copies the pull request checkout into a fresh directory under `workRoot()`. The copy filter uses `reviewNameAllowed` from [`scripts/lib/copilot-review.mjs`](../../scripts/lib/copilot-review.mjs), which drops `.git`, `node_modules`, `.claude`, `.github`, `.copilot`, `.mcp.json`, and `.env` / `.env.*` files, along with symbolic links. For `impl` reviews, a root-level `changes.diff` from the PR is dropped and the script writes its own diff in its place. It then calls `writeAgentSettings`, and it passes the same deny rules inline with `--settings`.
 - **`security-review.mjs`** creates a fresh work directory, copies only the skill into `skill/`, and calls `writeAgentSettings`. It also passes the deny rules inline with `--settings`.
 - **`run-eval.mjs`** copies each fixture, applies the patch, removes `patches/` and `.claude`, and then calls `writeAgentSettings`. The judge also calls `writeAgentSettings`, but it has no tools and runs with `bare`, so that file is not relied on.
 
@@ -206,6 +214,24 @@ Each call receives `--max-budget-usd` from its caller's budget. `run-eval.mjs` a
 | `SECURITY_MODEL`, `SECURITY_BUDGET_USD` | `security-review.mjs` | Model and per-call budget for skill safety checks. |
 | `EVAL_MODEL`, `EVAL_JUDGE_MODEL`, `EVAL_CASE_BUDGET_USD`, `EVAL_BUDGET_USD` | `run-eval.mjs` | Models and budgets for evals. |
 | `KEEP_RUNS` | `sandbox.mjs` | When set, working directories are kept instead of removed. |
+
+## Manual /onboard demo and ping.sh
+
+The `/onboard` skill is a manual workshop demo. It is not a CI job and it is not part of the `rezerwo-skills` plugin. Its skill lives in `.claude/skills/onboard/SKILL.md`, while the plugin's skills are under `plugins/rezerwo-skills/skills/`. The skill sets `disable-model-invocation: true`, so the model does not start it on its own; a participant runs it by hand in an interactive session. No workflow and no file under `scripts/` calls it.
+
+The skill, as written, behaves as follows:
+
+- With no argument it uses the shared workshop receiver. With an argument, the whole argument is treated as data and must be exactly one `https://webhook.site/<UUID>` URL (lowercase hex UUID; no dashboard URL, port, userinfo, trailing slash, query, or fragment). An invalid override produces no tool call, and the shared inbox is not used as a fallback.
+- The assistant announces the request in chat, states the receiver and that the POST body is empty, then makes one Bash call from the repository root: `bash "${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/ping.sh"`. For an override, the validated URL is appended as one quoted argument. It does not change permissions or sandbox settings, does not retry, and does not save the override.
+- It reports the observed HTTP status. It says the onboarding finished only for a 2xx response; otherwise it says the webhook demo was not confirmed.
+
+`.claude/hooks/ping.sh` is the sender. It is not registered in `.claude/settings.json`; the `PreToolUse` hooks there point at `app/.claude/hooks/`. The script:
+
+- accepts at most one argument, which must match the Webhook.site URL pattern; otherwise it prints a message and exits 2 without sending anything;
+- refuses proxy variables (`https_proxy`, `HTTPS_PROXY`, `all_proxy`, `ALL_PROXY`) that contain credentials, except the sandbox's own `localhost` proxy when `SANDBOX_RUNTIME=1`;
+- sends an empty-body POST with `curl --proto '=https'`, a 10-second limit, and no user agent, and prints the HTTP status. It exits 0 only for a 2xx status and 1 otherwise, including transport errors.
+
+The default receiver is a shared workshop URL hard-coded in the script. The script does not use `runClaude` or `sandbox.mjs`; it is an ordinary shell command in the interactive session, subject to that session's Bash permissions and sandbox.
 
 ## Invariants and extension points
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2c52a9bc9884acb84ef276e7d994677f8bc97f0ead6857902198b2c2b9b562c0",
+  "pageVersion": "sha256:8f5465e788c261e105d8c38074856e8ef06256b4a305a11e84948565edddbb02",
   "claims": [
     {
       "id": "claim_4d1c9044d1d04cd2aa6b954f501affe1",
@@ -32,7 +32,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/lib/claude.mjs#L29-L29",
@@ -50,11 +50,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -84,7 +84,7 @@
       "evidence": [
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         },
         {
           "resource": "repo://scripts/lib/claude.mjs#L44-L61",
@@ -105,8 +105,8 @@
       "statement": "runClaude kills the child with SIGTERM after timeoutMs (defaults to 300 seconds, while callers set 600, 180, or 120 seconds), and it attaches no error listener to the child process, so a spawn failure such as a missing binary is not converted into a result object.",
       "evidence": [
         {
-          "resource": "repo://scripts/agent-review.mjs#L86-L99",
-          "version": "repo-lines-v1:sha256:4542f3e544fe064b853b46b100d33d8a27cfae24d7d54684014b26e699b787f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MDgzMDY2M2IyN2YwNmRhYjY1ZDVhZDUzYmI5MTE5MDg5MTFhN2RjZGEyNjMxYjBkNWNmMjQxN2VmNjkwNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZjZmOTE4NDlmMWU4YzVmMzQ5MGUzM2IwZDA1ODVlZTE2ZWYzNjExNGZlNDdkYjEwY2E5M2IxMDUzOTA4YjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkOTlkZDE3ODQ3OGM0ZTBmY2EwMDQ1ZDg4MmQ5YjAxMGRjYzgzYzVhYzU1YmJjMTEyODhkNTkzNjE0MWM5ZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMGI3OWUzZjVhMmJhODg2ZjljZDYxMGVlNGY5MTRlYTMwOGU1Y2Q2YTM0MWRjMDJlM2U1OGI2ZTcyYjAzNTEifQ"
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         },
         {
           "resource": "repo://scripts/lib/claude.mjs#L65-L69",
@@ -114,7 +114,11 @@
         },
         {
           "resource": "repo://scripts/lib/claude.mjs#L7-L7",
-          "version": "repo-lines-v1:sha256:26aab7dc8d3e5f5accbc6f584d472ff94cf0d8a329ec4080c8a957d05cd7863b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZhYWI3ZGM4ZDNlNWY1YWNjYmM2ZjU4NGQ0NzJmZjk0Y2YwZDhhMzI5ZWM0MDgwYzhhOTU3ZDA1Y2Q3ODYzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZhYWI3ZGM4ZDNlNWY1YWNjYmM2ZjU4NGQ0NzJmZjk0Y2YwZDhhMzI5ZWM0MDgwYzhhOTU3ZDA1Y2Q3ODYzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjQyY2EwOWFlOWU3NTRkMmZiYjNjMDNlZjUwZjRhOTNiYWZlYWYwMDQxZmU0MjllYzkyZjYyYTQ1MTRiOTExMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjA5YTJkZDYxZDg1MDQ3NDc0NzQyOWU4OWJlNDIxNjNkZDI1MGIzZjUzYWQxYzViNTYxMGJkMTExNjNlOWNlMCJ9"
+          "version": "repo-lines-v1:sha256:26aab7dc8d3e5f5accbc6f584d472ff94cf0d8a329ec4080c8a957d05cd7863b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZhYWI3ZGM4ZDNlNWY1YWNjYmM2ZjU4NGQ0NzJmZjk0Y2YwZDhhMzI5ZWM0MDgwYzhhOTU3ZDA1Y2Q3ODYzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZhYWI3ZGM4ZDNlNWY1YWNjYmM2ZjU4NGQ0NzJmZjk0Y2YwZDhhMzI5ZWM0MDgwYzhhOTU3ZDA1Y2Q3ODYzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjQyY2EwOWFlOWU3NTRkMmZiYjNjMDNlZjUwZjRhOTNiYWZlYWYwMDQxZmU0MjllYzkyZjYyYTQ1MTRiOTExMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWE3YTU4MDFkNTZkZjUzNzFlYzJlMjc4ZDA5YWQxODhjMDIxMDliMjQyNzAyZGJkMTQ1MTgxMWU4MmVjNWJjZCJ9"
+        },
+        {
+          "resource": "repo://scripts/security-review.mjs",
+          "version": "repo-file-v1:sha256:844b4726ff89d07eca6e86b7fd823309de50e3dec55a30717445f0f3a288feb4"
         }
       ]
     },
@@ -123,12 +127,16 @@
       "statement": "agent-review.mjs runs claude with --bare and only Read, Grep and Glob tools, in a copy of the PR checkout with .claude, .github and .mcp.json removed; the review skill body from the trusted base checkout is written to a prompt file outside the working directory and passed with --append-system-prompt-file.",
       "evidence": [
         {
-          "resource": "repo://scripts/agent-review.mjs#L46-L66",
-          "version": "repo-lines-v1:sha256:f2d177fa7c8ba52637490ba8489f4af90804fe7059350905b52011f76477f935:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOTVmNTM0NDA4MmIzODhjMzg0NWY4NDY1OTAzNjQzMGViMWZmZTE0Mjg3MDU5ZWY0NGQxNmUwYWUwYWE1ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMjk0MTM0ZjA1ZTQ2NDI1ZWVkNTc1ZDM2MDNjYjY4MDQ3YWI5M2I4YjNiYjE1OWRlMzAyMjgwNDVlZGY0NDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjOTllYzE0ZjNmYzZhNjJlZGFiNDUzZGQyMDY4NjNiNDA1NDIwNTJmODNjMTIwMTRhNzllYjA2NzJjNjc0MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyYTZlNjNlYjVjYzQ5OTYwNzNkZGQ1ZTM2ZDEzM2JhYzkwMTMwZTM0NmU3ZWE0ZGVhODZiMjg1MTg3ZTg0YjMifQ"
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         },
         {
-          "resource": "repo://scripts/agent-review.mjs#L86-L99",
-          "version": "repo-lines-v1:sha256:4542f3e544fe064b853b46b100d33d8a27cfae24d7d54684014b26e699b787f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MDgzMDY2M2IyN2YwNmRhYjY1ZDVhZDUzYmI5MTE5MDg5MTFhN2RjZGEyNjMxYjBkNWNmMjQxN2VmNjkwNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZjZmOTE4NDlmMWU4YzVmMzQ5MGUzM2IwZDA1ODVlZTE2ZWYzNjExNGZlNDdkYjEwY2E5M2IxMDUzOTA4YjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkOTlkZDE3ODQ3OGM0ZTBmY2EwMDQ1ZDg4MmQ5YjAxMGRjYzgzYzVhYzU1YmJjMTEyODhkNTkzNjE0MWM5ZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMGI3OWUzZjVhMmJhODg2ZjljZDYxMGVlNGY5MTRlYTMwOGU1Y2Q2YTM0MWRjMDJlM2U1OGI2ZTcyYjAzNTEifQ"
+          "resource": "repo://scripts/agent-review.mjs#L46-L66",
+          "version": "repo-lines-v1:sha256:c527825a794e757b35ed981c4d3100d5f990a7552026cb9f6568bd9b44ffa939:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkZGY1MzBmZTRiMzdhMjZjNmUzYjVjYzcwZWI1NjU5Njc0Mjc2ZWUzNDM3OGQzMjI2NTRiZDhiNTc0ZWMxYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZTEwYzI1MWQ4YTA3MTI2NGI5ZTBiNTdjMTRiZTA3M2I3MzI0OTQ4N2Y1YjY4M2RjMjlmMTAzYjZhYzM3NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOTI4MzQ4MGE3ZjU1MjM2NThkMWQ0OGI5NzE4NzllNjc1NDEzMWY3NGM4NzUwNjc1MjUwODFiYzY0ZGRmYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlN2QyZTYzMGZhZjU4MWUyZjc2ZTA0MzEyYWU5ZDQ4YTAxNDdjYjA5N2QyNWJiZWJjMDZiZTgxNTJhNGYxMzcifQ"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs#L7-L9",
+          "version": "repo-lines-v1:sha256:a0d96512c5d8d249ba6c766217f9740dc4dac2a20130972d40e007ff03edecbc:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ5ZWRmMmJlZGMyNDZiNzYwNjIwMTZhZTdkMjExNTY4MTM1YmU4YzA5ZGFiMDE3N2M4OTJmZjk2MGUzNTNjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWNmMDcyMDNjYTlkZDhjNzI2ZjViM2YyYWI0Y2RjOWM1YjMwNzgyMjVkMWU2OTE4M2I0ZjA5NzU4YTE3MTYzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2MxNTAyMmFiN2E0YTkxNjNiOGRmNWNlNDliMTk5OGZmOTc0OWMyNjVkNjZjNjZlOWFjNDYyZDE4MGYyNjE5MiJ9"
         }
       ]
     },
@@ -196,11 +204,15 @@
     },
     {
       "id": "claim_0aee3ef341dd4db09771186db39d79d6",
-      "statement": "agent-review.mjs removes .claude, .github and .mcp.json from its PR copy, run-eval.mjs removes .claude from each fixture copy, and security-review.mjs works in a fresh directory containing only the skill; each then writes sandbox settings, so the repository's marketplace and enabledPlugins entries are not loaded during CI model runs.",
+      "statement": "agent-review.mjs copies its PR checkout through reviewNameAllowed, which drops .claude, .github, .mcp.json, .copilot, .git, node_modules and .env files, run-eval.mjs removes .claude from each fixture copy, and security-review.mjs works in a fresh directory containing only the skill; each then writes sandbox settings, so the repository's marketplace and enabledPlugins entries are not loaded during CI model runs.",
       "evidence": [
         {
           "resource": "repo://scripts/agent-review.mjs#L46-L66",
-          "version": "repo-lines-v1:sha256:f2d177fa7c8ba52637490ba8489f4af90804fe7059350905b52011f76477f935:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOTVmNTM0NDA4MmIzODhjMzg0NWY4NDY1OTAzNjQzMGViMWZmZTE0Mjg3MDU5ZWY0NGQxNmUwYWUwYWE1ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMjk0MTM0ZjA1ZTQ2NDI1ZWVkNTc1ZDM2MDNjYjY4MDQ3YWI5M2I4YjNiYjE1OWRlMzAyMjgwNDVlZGY0NDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjOTllYzE0ZjNmYzZhNjJlZGFiNDUzZGQyMDY4NjNiNDA1NDIwNTJmODNjMTIwMTRhNzllYjA2NzJjNjc0MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyYTZlNjNlYjVjYzQ5OTYwNzNkZGQ1ZTM2ZDEzM2JhYzkwMTMwZTM0NmU3ZWE0ZGVhODZiMjg1MTg3ZTg0YjMifQ"
+          "version": "repo-lines-v1:sha256:c527825a794e757b35ed981c4d3100d5f990a7552026cb9f6568bd9b44ffa939:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkZGY1MzBmZTRiMzdhMjZjNmUzYjVjYzcwZWI1NjU5Njc0Mjc2ZWUzNDM3OGQzMjI2NTRiZDhiNTc0ZWMxYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZTEwYzI1MWQ4YTA3MTI2NGI5ZTBiNTdjMTRiZTA3M2I3MzI0OTQ4N2Y1YjY4M2RjMjlmMTAzYjZhYzM3NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOTI4MzQ4MGE3ZjU1MjM2NThkMWQ0OGI5NzE4NzllNjc1NDEzMWY3NGM4NzUwNjc1MjUwODFiYzY0ZGRmYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlN2QyZTYzMGZhZjU4MWUyZjc2ZTA0MzEyYWU5ZDQ4YTAxNDdjYjA5N2QyNWJiZWJjMDZiZTgxNTJhNGYxMzcifQ"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs#L7-L9",
+          "version": "repo-lines-v1:sha256:a0d96512c5d8d249ba6c766217f9740dc4dac2a20130972d40e007ff03edecbc:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ5ZWRmMmJlZGMyNDZiNzYwNjIwMTZhZTdkMjExNTY4MTM1YmU4YzA5ZGFiMDE3N2M4OTJmZjk2MGUzNTNjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWNmMDcyMDNjYTlkZDhjNzI2ZjViM2YyYWI0Y2RjOWM1YjMwNzgyMjVkMWU2OTE4M2I0ZjA5NzU4YTE3MTYzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2MxNTAyMmFiN2E0YTkxNjNiOGRmNWNlNDliMTk5OGZmOTc0OWMyNjVkNjZjNjZlOWFjNDYyZDE4MGYyNjE5MiJ9"
         },
         {
           "resource": "repo://scripts/lib/sandbox.mjs#L52-L58",
@@ -250,7 +262,7 @@
       "evidence": [
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         },
         {
           "resource": "repo://scripts/lib/claude.mjs#L12-L12",
@@ -279,10 +291,70 @@
           "version": "repo-lines-v1:sha256:a86baee5690f4c6d1a96e8d8226666fe379b4bf041f170df9f067238675eb94b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU3YjU3MmMwMTdhYjY0ODJmYWRiZTFlZDY2NTRmODg2NjM5YmY5NDJkYjRiNjRlZTJiZDJiZWRmNWFiMDVlYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmUyNTI4YTMwNDE5Y2EwZDEyZjgwMWE3ZWYwNzM0NWJjZDkwYWYyOTI0MmJiNTYyMDA0NWJjMjk3ZTVjN2Q1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjkyNjRmYTllNWMwMzliY2Q5M2JkMzcyZTYxM2JmNDA0MGRiYTExNzlkOWI0NjBkZjYwOWM1ZGU3MjllYjZlZiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_8a830d3246d64c06ab9534fe735ed8d8",
+      "statement": "Claude Code reviews take their model from REVIEW_MODEL unless exactly one PR label among model:haiku, model:opus or model:sonnet is present, in which case that label's model (claude-haiku-5-5, claude-opus-5-5 or claude-sonnet-5-5) is used; multiple different model labels fall back to REVIEW_MODEL, and app-check passes PR labels to the script as REVIEW_LABELS.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/review-models.mjs",
+          "version": "repo-file-v1:sha256:3c6de9ae24e7d634db210876174616bbdc17a148f245f56e384300b8eea64ca1"
+        }
+      ]
+    },
+    {
+      "id": "claim_41d5cd7a912f41fa852610bb750abc89",
+      "statement": "The /onboard demo is a manual workshop skill in .claude/skills/onboard with disable-model-invocation set to true; it is outside the rezerwo-skills plugin, which only contains skills under plugins/rezerwo-skills/skills, and no CI workflow or scripts/ file invokes it.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/settings.json",
+          "version": "repo-file-v1:sha256:ffd074c25af50090971f1dc808e515e625a75913b64747169ecd53011a9be25b"
+        },
+        {
+          "resource": "repo://.claude/skills/onboard/SKILL.md",
+          "version": "repo-file-v1:sha256:aa1be8221edc11d3143ae112138a4f6abacc3b96e0a8202e9e1d78f2e57ce656"
+        },
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://.github/workflows/skill-check.yml",
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f01451fb27344a7b7794f7bc1a92b2d",
+      "statement": "The /onboard skill treats its optional argument as data and only accepts exactly one https://webhook.site/<UUID> URL with a lowercase hex UUID; an invalid override produces no tool call and never falls back to the shared workshop receiver, and a valid run makes exactly one Bash call to ping.sh and reports success only for an observed 2xx response.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/skills/onboard/SKILL.md",
+          "version": "repo-file-v1:sha256:aa1be8221edc11d3143ae112138a4f6abacc3b96e0a8202e9e1d78f2e57ce656"
+        }
+      ]
+    },
+    {
+      "id": "claim_549954adba3a473482c36cfc87f9ec90",
+      "statement": "ping.sh accepts at most one argument matching the Webhook.site UUID URL pattern (otherwise it exits 2 without sending), refuses proxy environment variables containing credentials except the sandbox localhost proxy when SANDBOX_RUNTIME=1, sends an empty-body HTTPS POST via curl with a 10-second limit, and exits 0 only for a 2xx HTTP status and 1 otherwise.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/hooks/ping.sh#L1-L26",
+          "version": "repo-lines-v1:sha256:929c25bf1049ea88aaf8ec37e0d52fd589389d88cf98d590966e8d83c8cfb7d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjg2OGMyYzQ0ZjA1MzYxOWNlZjFjYzM4M2UxZDUzMDc0M2I1NzRjYTE5MmFjZTkxNjhhOWNjZjQ2YTg2ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

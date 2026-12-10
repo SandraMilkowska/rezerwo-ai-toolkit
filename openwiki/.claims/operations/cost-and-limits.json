@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:20e53cd28dbfcfbb534fcf0376f363bd35b27a373f1f24bb677d9b8720b7aa15",
+  "pageVersion": "sha256:f26ecc6659b53d83d52f60104339dbbf9b00433d1006e1e9173fb48c5a282fd9",
   "claims": [
     {
       "id": "claim_57efdb44859245e59235cfb6b158301e",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/run-eval.mjs",
@@ -32,7 +32,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/lib/claude.mjs",
@@ -50,7 +50,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/security-review.mjs",
@@ -60,15 +60,15 @@
     },
     {
       "id": "claim_9ecf31acd25146449e0045027bc0015a",
-      "statement": "The agent review budget REVIEW_BUDGET_USD defaults to 0.5 USD per agent-review call, set from repository variables in both app-check review jobs, and each call has a 600 s timeout; plan review makes one call per changed .plans/<ID>.md file within a single job.",
+      "statement": "The agent review budget REVIEW_BUDGET_USD defaults to 0.5 USD per agent-review call; app-check.yml sets it from vars.REVIEW_BUDGET_USD (fallback '0.5') in the workflow env for all review jobs, the USD cap is passed as --max-budget-usd only to the Claude reviewer, each call has a 600 s timeout, and plan review makes one call per changed .plans/<ID>.md file within a single agent-review invocation.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
@@ -88,19 +88,19 @@
     },
     {
       "id": "claim_e2c2d49be367445f9a2313df82d0897e",
-      "statement": "Skill-check job timeouts are detect 5 min, lint 5 min, security 10 min, eval 30 min, report 5 min and gate 2 min; app-check job timeouts are detect 5 min, plan-review 15 min, impl-review 15 min and report 24 min; the separate app-build workflow's build job has a 20 min timeout.",
+      "statement": "Skill-check job timeouts are detect 5 min, lint 5 min, security 10 min, eval 30 min, report 5 min and gate 2 min; app-check job timeouts are detect 5 min, review 15 min (a matrix of each detected kind with the claude and openai reviewers) and report 24 min; the app-build workflow's build job has a 20 min timeout.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-build.yml",
-          "version": "repo-file-v1:sha256:45980e8620c9a187d50dc35f2912c5587c1e4d96a442c74a1c52dc1fda9cc5f3"
+          "version": "repo-file-v1:sha256:aeae02bc64ffbb524cd194b44338461cfa1a583ca5f38de04d0c48fd7985e7fe"
         },
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -120,13 +120,13 @@
       "evidence": [
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
     {
       "id": "claim_8a5e53a0f62546779a1583830d011163",
-      "statement": "The review findings limit of 15 is expressed as maxItems in the review verdict schema and as an instruction in the CI review prompt, but agent-review.mjs does not truncate the findings array, so the limit relies on the structured-output schema.",
+      "statement": "The review findings limit of 15 is expressed as maxItems in the review verdict schema and as an instruction in the CI review prompt; for the Copilot reviewer, normalizeVerdict slices the findings array to maxItems in code, while for the Claude reviewer agent-review.mjs does not slice findings and the cap relies on the structured-output schema passed via --json-schema.",
       "evidence": [
         {
           "resource": "repo://prompts/agent-review-ci.md",
@@ -134,11 +134,19 @@
         },
         {
           "resource": "repo://schemas/review-verdict.json",
-          "version": "repo-file-v1:sha256:19959dbdcb199487c9f0dfdf28656bd9a91ea196f4a4ad6f41b4d57c9307217f"
+          "version": "repo-file-v1:sha256:093327997c645635b74d310a8a6ae4fe72a92c56bf4b63ecd6869d66d584cd09"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/claude.mjs",
+          "version": "repo-file-v1:sha256:343c84acee593f096e59c224dda5a96ef0446e1bdba2b311171152567b87753f"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
         }
       ]
     },
@@ -154,15 +162,23 @@
     },
     {
       "id": "claim_0d289725cd0b49b69f789f360ade6174",
-      "statement": "Default models are claude-sonnet-5-5 for eval candidate runs, the security review and the agent review (EVAL_MODEL, SECURITY_MODEL, REVIEW_MODEL), and claude-haiku-5-5 for the eval judge (EVAL_JUDGE_MODEL); none of these is forwarded from repository variables in the workflows.",
+      "statement": "Default models are claude-sonnet-5-5 for eval candidate runs, the security review and the Claude agent review (EVAL_MODEL, SECURITY_MODEL, REVIEW_MODEL), claude-haiku-5-5 for the eval judge (EVAL_JUDGE_MODEL) and gpt-5.3-codex for the Copilot agent review (REVIEW_MODEL_2); skill-check does not forward EVAL_MODEL, EVAL_JUDGE_MODEL or SECURITY_MODEL from repository variables, while app-check forwards REVIEW_MODEL and REVIEW_MODEL_2, and a single distinct model:* PR label for a reviewer overrides the configured model.",
       "evidence": [
         {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/review-models.mjs",
+          "version": "repo-file-v1:sha256:3c6de9ae24e7d634db210876174616bbdc17a148f245f56e384300b8eea64ca1"
         },
         {
           "resource": "repo://scripts/run-eval.mjs",
@@ -180,11 +196,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -212,7 +228,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -242,11 +258,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-build.yml",
-          "version": "repo-file-v1:sha256:45980e8620c9a187d50dc35f2912c5587c1e4d96a442c74a1c52dc1fda9cc5f3"
+          "version": "repo-file-v1:sha256:aeae02bc64ffbb524cd194b44338461cfa1a583ca5f38de04d0c48fd7985e7fe"
         },
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         }
       ]
     },
@@ -272,21 +288,113 @@
     },
     {
       "id": "claim_c9875acc345844faa35bf7fa49664054",
-      "statement": "The skill-check and app-check workflows share one concurrency group per PR with cancel-in-progress true, so a newer push cancels an in-flight run including its paid steps; skill-check is triggered only by opened, synchronize and reopened events, so adding a label does not re-run it.",
+      "statement": "skill-check and app-check each use their own per-PR concurrency group (skill-check-<PR number> and app-check-<PR number>) with cancel-in-progress true, so a newer push cancels the in-flight paid steps of the same workflow only; skill-check is triggered only by opened, synchronize and reopened events, so adding a label does not re-run it, while app-check also runs on labeled and unlabeled events and so re-runs its paid review matrix on label changes.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
+        }
+      ]
+    },
+    {
+      "id": "claim_45b1717b48674b17b43c6da6d5cd36bc",
+      "statement": "Copilot agent reviews have no USD budget; each Copilot run is capped by REVIEW_COPILOT_MAX_CREDITS (repository variable, default 1) passed as --max-ai-credits, and a value that is not a positive number prevents the CLI from starting and yields a verdict error with the subtype 'REVIEW_COPILOT_MAX_CREDITS musi być dodatni'.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_636e1d0e91674a7bad89926de8e5cda2",
+      "statement": "Each Copilot agent review run is bounded by the agent-review timeout of 600 s, enforced by execFile with SIGKILL; a killed run is recorded with the subtype 'limit czasu' and yields a verdict error, whereas a Claude run hitting its timeout is sent only SIGTERM and records subtype no_result.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/claude.mjs",
+          "version": "repo-file-v1:sha256:343c84acee593f096e59c224dda5a96ef0446e1bdba2b311171152567b87753f"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_dfaf1488e37a4771acaa1fdc37e64c7a",
+      "statement": "When COPILOT_GITHUB_TOKEN is empty, agent-review.mjs records a Copilot review with verdict 'skipped', makes no model call and reports no cost, so the report step still runs.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        }
+      ]
+    },
+    {
+      "id": "claim_df8f7e2620fd4938a064caf4919a0ec9",
+      "statement": "agent-review.mjs exits with code 2 before running any review when REVIEW_BUDGET_USD is not a finite positive number, or when the other required arguments are missing.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6d4f3d0593e46e5b2783a64f893309e",
+      "statement": "The app-check review job installs the Copilot CLI as @github/copilot@1.0.124 globally, only for the openai reviewer matrix entries, and passes COPILOT_GITHUB_TOKEN only to that reviewer.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        }
+      ]
+    },
+    {
+      "id": "claim_7643198546624237ba1a508ddea185aa",
+      "statement": "The metrics records sum cost per workflow: skill-check totals.costUsd is the sum of each skill's security and eval costUsd, and app-check totals.costUsd is the sum of review costUsd values, where Copilot reviews contribute nothing because their costUsd is null and their usage is recorded as premiumRequests and aiCredits instead.",
+      "evidence": [
+        {
+          "resource": "repo://schemas/metrics.json",
+          "version": "repo-file-v1:sha256:fb119c72fcb8468b4a62f4cde69d145797c48d84522fb817f2c12b50df6774d5"
+        },
+        {
+          "resource": "repo://scripts/app-report.mjs",
+          "version": "repo-file-v1:sha256:6e8229e48298575c58ae86767d0736061b4120ea0958a71e23a17d7cc40458ca"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        },
+        {
+          "resource": "repo://scripts/report.mjs",
+          "version": "repo-file-v1:sha256:ed3af6fa25b0bf4e32921b7b05555ea464c9aee7048cd7e05eb63d77a6e5fd55"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

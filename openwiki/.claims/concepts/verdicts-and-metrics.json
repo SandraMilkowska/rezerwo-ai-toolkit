@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b16b3838f1b3c176b5917452a60cc7d004271c89ac2639331acd58a8e40394cc",
+  "pageVersion": "sha256:5a29f72ef7e35d3bd90d6340f23a18586cc36c70a357f0e24aff624f491dca18",
   "claims": [
     {
       "id": "claim_f4a3aad1dcc54fa4914e0fb053114cbc",
@@ -48,11 +48,11 @@
     },
     {
       "id": "claim_d41b8d13ffa84fd9b008ca08d673a560",
-      "statement": "The gate job in skill-check.yml decides from job results: it fails when detect did not succeed, when lint or security is not success for a PR that changes skills, and passes when no skills changed. Its job-level if skips it only for same-repository PRs from the openwiki/update branch; the Decide step has no fork-specific rule.",
+      "statement": "The gate job in skill-check.yml runs under if: always() combined with a check that skips it only for same-repository PRs from the openwiki/update branch, and it decides from job results: it fails when detect did not succeed, when lint or security is not success for a PR that changes skills, and passes when no skills changed. Its Decide step has no fork-specific rule.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -62,11 +62,11 @@
       "evidence": [
         {
           "resource": "repo://schemas/review-verdict.json",
-          "version": "repo-file-v1:sha256:19959dbdcb199487c9f0dfdf28656bd9a91ea196f4a4ad6f41b4d57c9307217f"
+          "version": "repo-file-v1:sha256:093327997c645635b74d310a8a6ae4fe72a92c56bf4b63ecd6869d66d584cd09"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
@@ -84,21 +84,21 @@
         },
         {
           "resource": "repo://schemas/review-verdict.json",
-          "version": "repo-file-v1:sha256:19959dbdcb199487c9f0dfdf28656bd9a91ea196f4a4ad6f41b4d57c9307217f"
+          "version": "repo-file-v1:sha256:093327997c645635b74d310a8a6ae4fe72a92c56bf4b63ecd6869d66d584cd09"
         }
       ]
     },
     {
       "id": "claim_a68c8234b5c8489dbee62f4c3e8599d1",
-      "statement": "App-check has no gate job. Its report job runs when detect succeeded and app/ or .plans/ changed, posts the comment and metrics regardless of review verdicts, and shows the build result without letting it fail the workflow; review verdicts never block the PR.",
+      "statement": "App-check has no gate job. Its report job runs when detect succeeded and at least one review kind was detected (impl for changes under app/, plan for changed .plans/<name>.md files); it posts the comment and metrics regardless of review verdicts, and shows the build result without letting it fail the workflow, so review verdicts never block the PR.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://scripts/app-report.mjs",
-          "version": "repo-file-v1:sha256:39e925983bc16b9e3845ee38cebc3a28dc073a38a65ead6b1a9fe82a7abafc3c"
+          "version": "repo-file-v1:sha256:6e8229e48298575c58ae86767d0736061b4120ea0958a71e23a17d7cc40458ca"
         }
       ]
     },
@@ -146,11 +146,11 @@
       "evidence": [
         {
           "resource": "repo://schemas/metrics.json",
-          "version": "repo-file-v1:sha256:ccf0c2e808a50535d5045710d0bd5a67ce6de2276a9b0106d7a190e872608ad0"
+          "version": "repo-file-v1:sha256:fb119c72fcb8468b4a62f4cde69d145797c48d84522fb817f2c12b50df6774d5"
         },
         {
           "resource": "repo://scripts/app-report.mjs",
-          "version": "repo-file-v1:sha256:39e925983bc16b9e3845ee38cebc3a28dc073a38a65ead6b1a9fe82a7abafc3c"
+          "version": "repo-file-v1:sha256:6e8229e48298575c58ae86767d0736061b4120ea0958a71e23a17d7cc40458ca"
         },
         {
           "resource": "repo://scripts/report.mjs",
@@ -160,11 +160,11 @@
     },
     {
       "id": "claim_16e38c277a9c4f10ba7a00a9089d411b",
-      "statement": "totals.costUsd is the rounded sum of skill security and eval costs in skill-check and of review costs in app-check, while modelCalls is an estimate: skill-check counts one call per security run, two per non-skipped eval case, and one more per recorded judge cost; app-check counts one per review.",
+      "statement": "totals.costUsd is the rounded sum of skill security and eval costs in skill-check and of review costUsd values in app-check (Copilot reviews have null cost and add nothing). modelCalls is an estimate: skill-check counts one call per security run, two per non-skipped eval case, and one more per recorded judge cost; app-check counts one per review with numTurns above zero, so skipped reviews and reviews without a turn are not counted.",
       "evidence": [
         {
           "resource": "repo://scripts/app-report.mjs",
-          "version": "repo-file-v1:sha256:39e925983bc16b9e3845ee38cebc3a28dc073a38a65ead6b1a9fe82a7abafc3c"
+          "version": "repo-file-v1:sha256:6e8229e48298575c58ae86767d0736061b4120ea0958a71e23a17d7cc40458ca"
         },
         {
           "resource": "repo://scripts/report.mjs",
@@ -174,11 +174,11 @@
     },
     {
       "id": "claim_cf0a4c3ce9404346874a61d91842080c",
-      "statement": "app-report.mjs stores only the verdict, finding counts, and findingsBySeverity integer counts per review in metrics.json; it omits review summaries and finding text (where and issue), because findings can quote PR code.",
+      "statement": "app-report.mjs keeps review summaries and finding text (where and issue) out of metrics.json: each review records only its verdict, finding count, findingsBySeverity integer counts, and metadata such as model, cost, and timing, because findings can quote PR code.",
       "evidence": [
         {
           "resource": "repo://scripts/app-report.mjs",
-          "version": "repo-file-v1:sha256:39e925983bc16b9e3845ee38cebc3a28dc073a38a65ead6b1a9fe82a7abafc3c"
+          "version": "repo-file-v1:sha256:6e8229e48298575c58ae86767d0736061b4120ea0958a71e23a17d7cc40458ca"
         }
       ]
     },
@@ -198,7 +198,7 @@
       "evidence": [
         {
           "resource": "repo://scripts/to-langfuse.mjs",
-          "version": "repo-file-v1:sha256:3015042ee66106334b4c5bb4f016aa1a499ad80a01a7a88adf59fb3a0e8448e5"
+          "version": "repo-file-v1:sha256:576092fd449b322c26dfc3ed534137ab37c6f7ec374008d1d4f70cd34127a760"
         }
       ]
     },
@@ -208,11 +208,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/langfuse-pr-closed.yml",
-          "version": "repo-file-v1:sha256:9b5b8592b37c1d2c5851bcae377379e585ae325e3be089c0c63b37b269517f47"
+          "version": "repo-file-v1:sha256:6a98f3bc36804f1f58e3aa5c05d7d4fc3836c8ed02d60ecbd4d1cce16be3d37c"
         },
         {
           "resource": "repo://scripts/to-langfuse.mjs",
-          "version": "repo-file-v1:sha256:3015042ee66106334b4c5bb4f016aa1a499ad80a01a7a88adf59fb3a0e8448e5"
+          "version": "repo-file-v1:sha256:576092fd449b322c26dfc3ed534137ab37c6f7ec374008d1d4f70cd34127a760"
         }
       ]
     },
@@ -222,7 +222,7 @@
       "evidence": [
         {
           "resource": "repo://scripts/to-langfuse.mjs",
-          "version": "repo-file-v1:sha256:3015042ee66106334b4c5bb4f016aa1a499ad80a01a7a88adf59fb3a0e8448e5"
+          "version": "repo-file-v1:sha256:576092fd449b322c26dfc3ed534137ab37c6f7ec374008d1d4f70cd34127a760"
         }
       ]
     },
@@ -232,7 +232,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -242,7 +242,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/report.mjs",
@@ -256,7 +256,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/eval-preflight.mjs",
@@ -280,43 +280,47 @@
     },
     {
       "id": "claim_d499bd476af14dcb9cbd78cb28f4ef63",
-      "statement": "In app-check, the build result is the conclusion of the app-build run for the PR head SHA, polled with gh api up to 125 times at 10-second intervals and recorded as unavailable when no conclusion appears; the metrics schema build.result enum lists only success, failure, skipped, and cancelled.",
+      "statement": "In app-check, the build result is the conclusion of the app-build run for the PR head SHA, polled with gh api up to 125 times at 10-second intervals; the workflow accepts success, failure, cancelled, skipped, timed_out, action_required, neutral, and stale as final conclusions and records unavailable when none appears. The metrics schema build.result enum lists only success, failure, skipped, and cancelled.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://schemas/metrics.json",
-          "version": "repo-file-v1:sha256:ccf0c2e808a50535d5045710d0bd5a67ce6de2276a9b0106d7a190e872608ad0"
+          "version": "repo-file-v1:sha256:fb119c72fcb8468b4a62f4cde69d145797c48d84522fb817f2c12b50df6774d5"
         },
         {
           "resource": "repo://scripts/app-report.mjs",
-          "version": "repo-file-v1:sha256:39e925983bc16b9e3845ee38cebc3a28dc073a38a65ead6b1a9fe82a7abafc3c"
+          "version": "repo-file-v1:sha256:6e8229e48298575c58ae86767d0736061b4120ea0958a71e23a17d7cc40458ca"
         }
       ]
     },
     {
       "id": "claim_5af5b20b9248445cad5f8408886575d7",
-      "statement": "app-report.mjs reads the optional --plan and --impl review artifacts only when their files exist; a missing artifact contributes no reviews, and reviews from both artifacts are merged so that totals.modelCalls equals the number of reviews.",
+      "statement": "app-report.mjs reads the review results from the --reviews directory for each kind (plan, impl) and reviewer (claude, openai) whose <kind>-<reviewer>.json file exists, contributes nothing for a missing file, and merges all results into one reviews list shown in the comment and metrics.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://scripts/app-report.mjs",
-          "version": "repo-file-v1:sha256:39e925983bc16b9e3845ee38cebc3a28dc073a38a65ead6b1a9fe82a7abafc3c"
+          "version": "repo-file-v1:sha256:6e8229e48298575c58ae86767d0736061b4120ea0958a71e23a17d7cc40458ca"
         }
       ]
     },
     {
       "id": "claim_58db7497bfc8487cb3e3e85ac54956f2",
-      "statement": "to-langfuse.mjs writes one generation observation per skill security run, per eval variant of each non-skipped case, per recorded judge cost, and per review, while skipped_budget cases produce no generations.",
+      "statement": "to-langfuse.mjs writes one generation observation per skill security run, per eval variant (candidate and reference) of each case that has them, per recorded judge cost, and per review that ran (not skipped and with numTurns above zero); skipped_budget cases carry no variants and produce no generations.",
       "evidence": [
         {
+          "resource": "repo://scripts/run-eval.mjs",
+          "version": "repo-file-v1:sha256:8b92a74124cb0ea8b1a98899ab2f93580d82ea772377b3e02550973af9cd7329"
+        },
+        {
           "resource": "repo://scripts/to-langfuse.mjs",
-          "version": "repo-file-v1:sha256:3015042ee66106334b4c5bb4f016aa1a499ad80a01a7a88adf59fb3a0e8448e5"
+          "version": "repo-file-v1:sha256:576092fd449b322c26dfc3ed534137ab37c6f7ec374008d1d4f70cd34127a760"
         }
       ]
     },
@@ -326,13 +330,51 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b5cdcd819734cdea3438f372d93a913",
+      "statement": "parseCopilotVerdict extracts the verdict from Copilot CLI stdout by trying every balanced top-level JSON object from last to first, ignoring surrounding prose and Markdown fences; it treats raw newlines inside JSON strings as spaces, lowercases verdict and severity values, keeps only the first 15 findings, and rejects a candidate when any kept finding has an invalid severity or a non-string issue. If no candidate qualifies, the review is recorded as error.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        },
+        {
+          "resource": "repo://test/ci-scripts.test.mjs",
+          "version": "repo-file-v1:sha256:c7555c6d84b4fc6c3e3fd5c3809aeecc301d5d20e56061ab4fcbba7c1df4681c"
+        }
+      ]
+    },
+    {
+      "id": "claim_4fad0b7f21254df39d588e378488a34a",
+      "statement": "Copilot reviews run through the Copilot CLI with view, grep, and glob as the only available tools, shell and write denied, URLs denied, and a credit limit from REVIEW_COPILOT_MAX_CREDITS (default 1); they report costUsd as null and record premiumRequests and aiCredits instead.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ef3c9b6cb554c4a8c056b12a04496e6",
+      "statement": "When the openai reviewer is selected without COPILOT_GITHUB_TOKEN, agent-review.mjs records the review as skipped with the summary 'skipped: missing COPILOT_GITHUB_TOKEN' and calls no model.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

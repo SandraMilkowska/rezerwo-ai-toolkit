@@ -5,7 +5,7 @@ description: Map of the rezerwo-skills repository systems (the skills plugin, CI
 tags: [repository, architecture, skills, ci, ownership, plans, prompts, schemas, code-owners]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-09160a15c85836458c6d2077
     resource: repo://.claude-plugin/marketplace.json
@@ -39,8 +39,6 @@ sources:
     resource: repo://plugins/rezerwo-skills/.claude-plugin/plugin.json
   - id: openwiki-source-865aac334dc4aa6cf6d70eb0
     resource: repo://plugins/rezerwo-skills/skills/rez-delivery/SKILL.md
-  - id: openwiki-source-306a3ef85e8c3b370cab15b5
-    resource: repo://plugins/rezerwo-skills/skills/rez-implementation-review/SKILL.md
   - id: openwiki-source-8d1e523f8de9268442c35740
     resource: repo://plugins/rezerwo-skills/skills/rez-plan/SKILL.md
   - id: openwiki-source-891e0c161555dd9c5467c030
@@ -69,8 +67,12 @@ sources:
     resource: repo://scripts/eval-preflight.mjs
   - id: openwiki-source-055d5583f92f94b19fde9794
     resource: repo://scripts/lib/claude.mjs
+  - id: openwiki-source-6577694b83871957502f3e7b
+    resource: repo://scripts/lib/copilot-review.mjs
   - id: openwiki-source-c3b4d9045a6078d749d50c0d
     resource: repo://scripts/lib/github.mjs
+  - id: openwiki-source-ed564a477d304253ef0915e4
+    resource: repo://scripts/lib/review-models.mjs
   - id: openwiki-source-5f65992c08f424363e48d3b7
     resource: repo://scripts/lib/sandbox.mjs
   - id: openwiki-source-ba916ab094314f1f0c341910
@@ -89,7 +91,7 @@ sources:
     resource: repo://scripts/to-langfuse.mjs
   - id: openwiki-source-6424660703e36ee75d6f59cc
     resource: repo://test/lint.test.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # Repository Overview
@@ -133,16 +135,13 @@ flowchart TD
   EVAL --> REP
   REP --> LF["to-langfuse.mjs"]
   AC --> AB["app-build: setup.sh and check.sh, no secrets"]
-  AC --> PLAN["plan-review: agent-review.mjs --kind plan"]
-  AC --> IMPL["impl-review: agent-review.mjs --kind impl"]
-  PLAN --> AR["app-report.mjs comment"]
-  IMPL --> AR
+  AC --> REV["review: agent-review.mjs per kind (plan, impl) and reviewer (claude, openai)"]
+  REV --> AR["app-report.mjs comment"]
   AB --> AR
   BASE["scripts, prompts, schemas, review skill bodies from base commit"] --> DET
   BASE --> SEC
   BASE --> EVAL
-  BASE --> PLAN
-  BASE --> IMPL
+  BASE --> REV
   MAIN["push to main"] --> OW["openwiki: generate PR or publish Pages"]
 ```
 
@@ -167,24 +166,23 @@ The skills form an SDLC flow for a ticket. `rez-plan` writes `.plans/<TICKET>.md
 
 ## CI workflows
 
-All six workflows are in `.github/workflows/`. Actions are pinned to commit SHAs. Most workflows set `permissions: {}` at the top level and grant job-level scopes only where needed. Node 22 is used throughout, and the CLI `@anthropic-ai/claude-code` is pinned to `2.1.340` wherever a model is called.
+All six workflows are in `.github/workflows/`. Actions are pinned to commit SHAs. Most workflows set `permissions: {}` at the top level and grant job-level scopes only where needed. Node 22 is used throughout. The CLI `@anthropic-ai/claude-code` is pinned to `2.1.340` wherever a Claude model is called, and `@github/copilot` is pinned to `1.0.124` for the Copilot reviewer in `app-check`.
 
-**`skill-check`** ([workflow](../../.github/workflows/skill-check.yml)) runs on `pull_request_target` to `main`. Its path filter excludes `openwiki/**` except `openwiki/INSTRUCTIONS.md`, so it runs for almost every PR. Its jobs are:
+**`skill-check`** ([workflow](../../.github/workflows/skill-check.yml)) runs on `pull_request_target` to `main`, `workshop-a` or `workshop-b`. Its path filter excludes `openwiki/**` except `openwiki/INSTRUCTIONS.md`, so it runs for almost every PR. Its jobs are:
 
 - `detect` checks out the PR head as `pr` and the base as `trusted`, then runs `trusted/scripts/changed-skills.mjs` to list changed skill directories. The script rejects skill paths with characters outside lowercase letters, digits and hyphens.
 - `lint` runs `lint-skill.mjs` on the changed skills, using the base copy of the script, and uploads `lint.json`. It runs only when at least one skill changed.
 - `security` runs when at least one skill changed. It has no same-repository condition. It installs the base dependencies and Claude Code, and sets `ANTHROPIC_API_KEY` only in its review step.
-- `eval` runs when detection succeeded and at least one skill changed. It first runs `eval-preflight.mjs` without secrets. Its model step runs only if `security` succeeded, and for each changed skill it runs `run-eval.mjs` with the base copy as the baseline when one exists. A failing skill evaluation only emits a warning.
+- `eval` runs when detection succeeded and at least one skill changed, and it is scheduled after `security` even when `security` failed. It first runs `eval-preflight.mjs` without secrets, so a preflight failure stops it before any model call. Its model step runs only if `security` succeeded, and for each changed skill it runs `run-eval.mjs` with the base copy as the baseline when one exists. A failing skill evaluation only emits a warning.
 - `report` runs after the other jobs, posts or updates one PR comment with `report.mjs --post`, uploads `metrics.json`, and sends metrics to Langfuse.
 - `gate` is the decision job. It fails when detection fails, and, when skills changed, when lint or security did not succeed. Eval results do not affect it.
 
-No workflow reads PR labels. The `eval` job does not wait for a `run-eval` label, and no step removes a label. Every skill-changing run therefore pays for security review and eval.
+`skill-check` does not read PR labels. The `eval` job does not wait for a `run-eval` label, and no workflow step removes a label. Every skill-changing run therefore pays for security review and eval. (`app-check` is the exception: it reads `model:*` labels to choose review models.)
 
-**`app-check`** ([workflow](../../.github/workflows/app-check.yml)) runs on `pull_request_target` to `main` for PRs touching `app/**` or `.plans/**`. `detect` sets two flags from the PR diff: `app` when a path starts with `app/`, and `plans` when a top-level `.plans/*.md` file changed. The jobs are:
+**`app-check`** ([workflow](../../.github/workflows/app-check.yml)) runs on `pull_request_target` to `main`, `workshop-a` or `workshop-b` for PRs touching `app/**` or `.plans/**`. Its event types include `labeled` and `unlabeled`, so changing a model label runs the reviews again. `detect` sets the `app` flag when a path starts with `app/`, and builds the list of review `kinds` from the PR diff: `plan` when a top-level `.plans/*.md` file changed, and `impl` when `app/` changed. The jobs are:
 
-- `plan-review` runs when `plans` is set and calls `agent-review.mjs --kind plan`. The script reviews only ticket-shaped plan files such as `.plans/<ID>.md`.
-- `impl-review` runs when `app` is set and calls `agent-review.mjs --kind impl` on the PR diff. It has no same-repository condition.
-- `report` runs when `app` or `plans` is set. It reads the conclusion of the separate `app-build` workflow through the GitHub API, polling for up to about 21 minutes, then posts one `app-check` comment with `app-report.mjs` and sends metrics to Langfuse. If no result is found, the build is reported as unavailable.
+- `review` is a matrix over each detected kind and the two reviewers, `claude` and `openai`. Each cell runs `agent-review.mjs --kind <kind> --reviewer <reviewer>` with the review skill from the base commit. The `plan` kind reviews only ticket-shaped plan files such as `.plans/<ID>.md`; the `impl` kind reviews the PR diff. Neither has a same-repository condition.
+- `report` runs when any review kind was detected. It reads the conclusion of the separate `app-build` workflow through the GitHub API only when `app/` changed, polling for up to about 21 minutes, then posts one `app-check` comment with `app-report.mjs` and sends metrics to Langfuse. If no result is found, the build is reported as unavailable.
 
 The build itself is not in `app-check`. **`app-build`** ([workflow](../../.github/workflows/app-build.yml)) runs on pull requests that touch `app/**`, with `contents: read` and no secrets. It checks out the PR head, sets up .NET 10 and Node 22, and runs `bash app/setup.sh all` and `bash app/check.sh all` on Linux.
 
@@ -201,13 +199,13 @@ The build itself is not in `app-check`. **`app-build`** ([workflow](../../.githu
 - Skill checks: `lint-skill.mjs` (static contract and risk patterns, no network) and `security-review.mjs` (a read-only model review).
 - Eval input preflight: `eval-preflight.mjs` rejects skill directories that the eval must not load, before any model call.
 - Evals: `run-eval.mjs` runs each case in a candidate and a reference variant, scores deterministic `checks`, and asks a judge to score the rubric.
-- Agent reviews: `agent-review.mjs` runs `rez-plan-review` or `rez-implementation-review` on a PR.
+- Agent reviews: `agent-review.mjs` runs `rez-plan-review` or `rez-implementation-review` on a PR, once for each reviewer (Claude or the Copilot CLI).
 - Reporting: `report.mjs` (skill-check), `app-report.mjs` (app-check), `to-langfuse.mjs`, and `changed-skills.mjs`.
-- Shared helpers under `scripts/lib/`: `claude.mjs` wraps `claude -p`, `sandbox.mjs` builds work directories and deny rules, `skill.mjs` parses `SKILL.md` and `cases.yaml`, and `github.mjs` wraps the GitHub REST API, upserts marked comments and redacts secrets.
+- Shared helpers under `scripts/lib/`: `claude.mjs` wraps `claude -p`, `sandbox.mjs` builds work directories and deny rules, `skill.mjs` parses `SKILL.md` and `cases.yaml`, and `github.mjs` wraps the GitHub REST API, upserts marked comments and redacts secrets. `copilot-review.mjs` runs the Copilot CLI review and parses its JSON verdict, and `review-models.mjs` picks each reviewer's model, letting `model:*` labels override the configured model.
 
 `scripts/openwiki/` is a different kind of directory. It is the dependency of the wiki generator, not part of the `rezerwo-skills` plugin. The `openwiki` workflow installs it with `npm ci --prefix scripts/openwiki` and runs the installed `openwiki` binary from it. It also holds a Langfuse preload (`langfuse-preload.mjs`) that the workflow loads through `NODE_OPTIONS`. Changes there affect wiki generation, not the skill checks.
 
-Model calls go through `claude -p` with `--output-format stream-json`, `--disallowedTools` for `Bash`, `WebFetch`, `WebSearch`, `NotebookEdit`, `Task` and `Agent`, and an explicit `--allowedTools` list. Calls that are not bare load project settings (`--setting-sources project`). The security review, agent reviews and the eval judge pass `--bare`. Each call has its own budget and timeout, and results come from the final `result` event.
+Model calls go through `claude -p` with `--output-format stream-json`, `--disallowedTools` for `Bash`, `WebFetch`, `WebSearch`, `NotebookEdit`, `Task` and `Agent`, and an explicit `--allowedTools` list. Calls that are not bare load project settings (`--setting-sources project`). The security review, Claude agent reviews and the eval judge pass `--bare`. Each call has its own budget and timeout, and results come from the final `result` event. The `openai` reviewer does not use `claude -p`: it calls the Copilot CLI with read-only tools, as described in the trust-boundary section of the agent-review claims.
 
 ## Prompts and schemas
 
@@ -244,7 +242,7 @@ The CODEOWNERS file ([`.github/CODEOWNERS`](../../.github/CODEOWNERS)) assigns `
 
 Process rules that apply across areas:
 
-- [CONTRIBUTING.md](../../CONTRIBUTING.md) describes a fork-based flow: fork, branch, then open a PR to `main`. The workflows do not enforce a same-repository rule. `skill-check` and `app-check` run their security and review steps for fork PRs too, and those steps receive `ANTHROPIC_API_KEY`. Treat fork PRs that change skills or `app/` as untrusted input in review, as the checkers already do.
+- [CONTRIBUTING.md](../../CONTRIBUTING.md) describes a fork-based flow: fork, branch, then open a PR to `main`. The workflows do not enforce a same-repository rule. `skill-check` and `app-check` run their security and review steps for fork PRs too, and those steps receive `ANTHROPIC_API_KEY`; the Copilot reviewer step receives `COPILOT_GITHUB_TOKEN`. Treat fork PRs that change skills or `app/` as untrusted input in review, as the checkers already do.
 - Plans and reviews go in `.plans/` at the repository root.
 - Commit messages are short and in English.
 - Every skill-changing PR run costs a security review per changed skill plus an eval per changed skill. Batch changes before pushing again.
@@ -265,12 +263,15 @@ Repository secrets and variables used by CI and the scripts:
 
 | Name | Kind | Used by |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | secret | security review, eval, plan and implementation review, OpenWiki generation |
+| `ANTHROPIC_API_KEY` | secret | security review, eval, Claude plan and implementation review, OpenWiki generation |
+| `COPILOT_GITHUB_TOKEN` | secret | Copilot plan and implementation review in `app-check` (a token for an account with Copilot requests) |
+| `REVIEW_MODEL`, `REVIEW_MODEL_2` | variable | default models for the Claude reviewer (default `claude-sonnet-5-5`) and the Copilot reviewer (default `gpt-5.3-codex`) |
+| `REVIEW_COPILOT_MAX_CREDITS` | variable | AI-credit cap for each Copilot review (default 1) |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | secret | Langfuse export and OpenWiki tracing |
 | `LANGFUSE_HOST` | variable | Langfuse export (default `https://cloud.langfuse.com`) |
 | `EVAL_BUDGET_USD` | variable | eval total budget per `run-eval.mjs` process (default 2) |
 | `EVAL_CASE_BUDGET_USD` | variable | eval budget per agent run (default 0.5) |
-| `REVIEW_BUDGET_USD` | variable | agent review budget (default 0.5) |
+| `REVIEW_BUDGET_USD` | variable | Claude agent review budget (default 0.5) |
 | `OPENWIKI_MODEL_ID` | variable | OpenWiki model (default `claude-haiku-5-5`) |
 
 Budgets are passed to each model call as `--max-budget-usd`:
@@ -279,7 +280,7 @@ Budgets are passed to each model call as `--max-budget-usd`:
 - Each eval variant run: 0.5 USD by default, overridable with `EVAL_CASE_BUDGET_USD`.
 - Eval total: `EVAL_BUDGET_USD` (default 2). It is a counter inside each `run-eval.mjs` process, so with several changed skills the total applies per skill. It is checked before each case, so an exhausted total marks the remaining cases `skipped_budget`.
 - Judge calls: a fixed 0.2 USD, not overridable.
-- Agent reviews: 0.5 USD by default, overridable with `REVIEW_BUDGET_USD`.
+- Claude agent reviews: 0.5 USD by default, overridable with `REVIEW_BUDGET_USD`. Copilot agent reviews have no USD budget; they are capped by `REVIEW_COPILOT_MAX_CREDITS` (default 1 AI credit).
 
 The eval model is `claude-sonnet-5-5` and the judge model is `claude-haiku-5-5`, both overridable through `EVAL_MODEL` and `EVAL_JUDGE_MODEL`.
 

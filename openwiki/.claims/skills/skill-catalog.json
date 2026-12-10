@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:86758ca38032ea620922945287a26c09a9417ac41009c08efca8aab7c68a51bf",
+  "pageVersion": "sha256:f25380c1e658f269f1a3e4f032fb0dabd746a73e609403bb532a3542ef635a58",
   "claims": [
     {
       "id": "claim_3be4315d56f149dcb669d46917945e58",
@@ -63,18 +63,18 @@
           "version": "repo-file-v1:sha256:ffd074c25af50090971f1dc808e515e625a75913b64747169ecd53011a9be25b"
         },
         {
-          "resource": "repo://README.md#L147-L169",
+          "resource": "repo://README.md#L178-L200",
           "version": "repo-lines-v1:sha256:6f43d0cb4e73dea0f2ae688a63a2d705cec3e3112002ca38c0a57c60e140df6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZDNjMWRiYjNhZjc3NTJjMWE4ODE1MmZhNDFiMzUzOWVkNDMxNjhkYjViNDdlNjgxYWJiMzA1ODE1ZDcwZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkYzNhYWJjMTM2YWI0MzY5ZjRkNmRhOGMxODlmOGMwNDYyZDdhMmFiYjhlMmEzZDM2Njk5YjVkNzgzZmFhYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ZDA5NDIwZTg5OWE1OGJlYjgwNGZmZWJhNDQzM2EzY2NhNzI5ZTIwNGU4MzJkMWQ4MmVmOGIyZWRkNzcwOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ZWQ1MTcyZTAxOTM5ZGViZjg0NGYxNmY1ZTU3N2UzYmMxNmVmYzAwYzUwYzU1NmQ0Yzc2ODQzOTYwNWUxNTUifQ"
         }
       ]
     },
     {
       "id": "claim_7f33911a3cab4422bdc11a40078b4a11",
-      "statement": "The SDLC skills form an ordered chain in which each step writes an artifact in .plans/ for the next: rez-plan writes .plans/<ID>.md, rez-plan-review writes .plans/<ID>-review.md, rez-implement implements the plan, and rez-implementation-review writes .plans/<ID>-impl-review.md; rez-delivery runs this chain in order for one ticket.",
+      "statement": "The SDLC skills form an ordered chain for one ticket: rez-plan writes .plans/<ID>.md, rez-plan-review writes .plans/<ID>-review.md, rez-implement reads that plan and changes code and tests in the repository without writing a .plans/ file, and rez-implementation-review writes .plans/<ID>-impl-review.md from the diff; rez-delivery runs these four steps in order and collects the implementation changes for the review.",
       "evidence": [
         {
-          "resource": "repo://README.md#L1-L30",
-          "version": "repo-lines-v1:sha256:7b9a704a6d16dd0bfaeaba5b97fe5f51e846340f607bab889a113a9e5667406c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NGYzZjlkNjlkYmFlMjdkMWI0MDYwZGIxNTNkODMxZjJiNDkwMzRlMTU0MTEwYWJjNzFhNTBjYjc1MjBlMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwZDFmMjY1NDdlOTg4MTA0MzVlN2JiZTU1NzgzZjM1OThiN2Y1N2M4MzEzYzBkYzg2MDYxMTMyYTNhOWJkYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NjQ3OTBlNDc2YzJiMDNmNTJlNWMzMDIzZjIxYWJiYjdmMzU1N2VlNjA2OGUwNjc3MDI1ZmVmMTVjOWE0YTIifQ"
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:e4f7bc20a363388cfca9ac5cccef78080b99abfeac3f727cea26dc718eca0d05"
         },
         {
           "resource": "repo://plugins/rezerwo-skills/skills/rez-delivery/SKILL.md",
@@ -165,7 +165,7 @@
       "statement": "The rez- prefix distinguishes these skills from Claude Code built-in commands such as /plan, /review, and /security-review.",
       "evidence": [
         {
-          "resource": "repo://README.md#L37-L41",
+          "resource": "repo://README.md#L38-L42",
           "version": "repo-lines-v1:sha256:923b88e62dcb30ac1cea7ff32b6381c46f242db75673375db9ae438fe9cf936e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDhkNTU0NzM4Y2ViYzU2N2FmZGM2MjcyZWQ0NzRjZjJlN2IyM2U3ZDM1NDYwNjc3OTUxZmU5ZGE2NTNmZTNjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmFjMTAzMWI2YTdkOTJiMDY2OGYzNDUyODhjYmRlODU3OWJlYzgwYzFkYzc2ZDM0YjgwMTNlZTIxMzAzMzc0YSJ9"
         }
       ]
@@ -179,7 +179,7 @@
           "version": "repo-file-v1:sha256:ffd074c25af50090971f1dc808e515e625a75913b64747169ecd53011a9be25b"
         },
         {
-          "resource": "repo://README.md#L147-L174",
+          "resource": "repo://README.md#L178-L205",
           "version": "repo-lines-v1:sha256:35306b468cf2229cdf268a85c0ee147e0aebfc6845234be44e8bb2671abfce4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZDNjMWRiYjNhZjc3NTJjMWE4ODE1MmZhNDFiMzUzOWVkNDMxNjhkYjViNDdlNjgxYWJiMzA1ODE1ZDcwZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZDg4YjNhODViZGI2OWVmMGIzZmY1Yzc2MzEwODRhNjU5YjQ0YTY2YTQyYjVkYzMwNTNmYjhlMjZiYjc4ODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ZDA5NDIwZTg5OWE1OGJlYjgwNGZmZWJhNDQzM2EzY2NhNzI5ZTIwNGU4MzJkMWQ4MmVmOGIyZWRkNzcwOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -199,20 +199,24 @@
       "statement": "The app-check workflow runs the plan review only for changed .plans/<ID>.md files and the implementation review only when app/ changes; both invoke scripts/agent-review.mjs from the base-branch checkout (trusted/), and that script loads rez-plan-review or rez-implementation-review from its own checkout rather than from the pull request, so a pull request cannot change the instructions that review it.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/app-check.yml#L10-L16",
-          "version": "repo-lines-v1:sha256:311bf2e7cdd0b08b34a4fc0366a6dfdea1bd7b45aef68421d83d3b26ad6e38b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTAxOGZiYzc4YjI2OTQyNTRjMzA2ZGM3ZDdlMTI1OTNmYjYxNzUwYzljNDRhOTAxNzRjMDAwYTlhYmYxMjk2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYyOWYxNTZmNTYzNWMzNzFlNzNhYzFjMThmNzgwNGNkMDIzMjU5YTFiM2QwNDUwNDcyNWUyMjBiNGQ4YjAyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY5ODM2ODY3NzcyZmM3MDNlY2IwNTkxMDY0ZjUxOGNjOWIxMGZmNTE1NTZmMjM2ODk0ZGFjODkwZDgwZDAwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODhlMGUxZDk5ZmNhODEwODJkOTZiOTdmN2QwNzVhZTZhZDU3MTcwZDUzYzc2ZGQxYWM5NzBiYmQ0NjFmZmY1NSJ9"
+          "resource": "repo://.github/workflows/app-check.yml#L10-L15",
+          "version": "repo-lines-v1:sha256:4730559d009a682a5abd21cee05a49e613df9ed3c0215d2c0653f177ac05e464:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTY5MTc1NzYzMmQ1MWQ4ZDBiMTE0ZDhjM2U0NDczODI1ZTIxMmJmODkwODRhNTdmMmZkMDFjMDE2MzViYjJmZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY5ODM2ODY3NzcyZmM3MDNlY2IwNTkxMDY0ZjUxOGNjOWIxMGZmNTE1NTZmMjM2ODk0ZGFjODkwZDgwZDAwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTNkZWY3MjMyZjQyNmI0YTE0ZjY4YmVlZTkyYzQ4MWU2OWNiY2M1ZWNjZmZiZWQxOTZkNmM4YjUzMjYzYTBhMiJ9"
         },
         {
-          "resource": "repo://.github/workflows/app-check.yml#L108-L120",
-          "version": "repo-lines-v1:sha256:571efe4a43e3bcb8ae26c657d19c272696ade7a1eb609fdcdb58d1416c020ee5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTVlN2JjZDc3OTNmMTYxMmQwNDgyN2QzMzBlM2JjY2MwMTk4OTI2NzAxYjZkMGNlN2JkZGFlMjM3ZDQ3ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZTI0OGYzYjEwN2RmMDI4YjAwNTA0YjQ5YzVjNDI3YjJkMGRkNWU2ZDBlOTY5YmY4NTQ2YmQxNWNmNDQ1OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmZWE1ZjkzOGVkYmVmYmIxOTYyNWYzZDE1NmNhNDkwNTg1MGZkYjViYzc5YWJhNjI1MTc2MDA5NjJkMzlkMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjMDg2NGE0MjM4OGI0NmM4N2Q5ZjJhYzIxNWU0NWEyNTViNDM1YzQwMTMxMDJmZjU5NDNlZGE4ZmZkZWE4NGYifQ"
+          "resource": "repo://.github/workflows/app-check.yml#L103-L106",
+          "version": "repo-lines-v1:sha256:ac01d3572332b1f00d992083fbcc984f6011a905aad24d7f65883140d8671a04:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNlOGI4MmUzODA1YTNhMTgwMDNmMmZlNDVkNGY1ZGJiNDdhZmRlOGMyZGRmNTU5Y2VkMmI0ZmRjNGY0MDYzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA3ZDM1ZGNmYzUwODUxOGQ1OTBmZTE1YzMyOTBlNjFlNDAyMjlkMDcyNjE4MDljMDI5NWVmM2MzNDI2MDE2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzI0ZjgxNzhhNDQ3YzE2ODRmMDM2NmQ5ZTM5MDNmMjU4YjY1YzE0ZTNhNDRkNTM0MDJlNmYxYTk5ZWUzOTNhYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGUzODNlZjYzNTBkZDhhMDYzODBlYjJlOGRlNmY4MjYyNzQ0ZDY1Nzg4NGEyMmY5NDYxNjY1OGY0YzFjMjhkYyJ9"
         },
         {
-          "resource": "repo://.github/workflows/app-check.yml#L74-L86",
-          "version": "repo-lines-v1:sha256:d359783382a5373e13eb8325a17715baf8d22075f68c2779b04e040f349de28a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMzNkMmY5NzJiYWIyZDI4OGFhMjI0MjI2OGY2YTRiZWEyYWY1MDg2MzkwZDI5YTlkYmQzZDNjZDA3MzlmYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmZWE1ZjkzOGVkYmVmYmIxOTYyNWYzZDE1NmNhNDkwNTg1MGZkYjViYzc5YWJhNjI1MTc2MDA5NjJkMzlkMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3OTM4YTUzYzRjNWViMjQ4MzU5MmYxODkzY2YzMDBlNjI1NjU4OTUyY2Q0MzlhNzdmOWJlZTIzMzQ0ZGNjM2YifQ"
+          "resource": "repo://.github/workflows/app-check.yml#L51-L61",
+          "version": "repo-lines-v1:sha256:df866c2f61da78473c3ac1abe5bc3d4e06140acb131422bbdba2938ab2f9a01a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYmFiMGQyZmViMWZjZTliZTk5MTIyM2MyNzQxODg3NGM0MmNhMTA4NmIxZjk5OTNkNDY3OGNlNGJhYWZjMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNmZhNzZhNjVlNDE0NzkzNGY0Yzk0ZDQ1MjAwNTBjNWU5Yzk3ZGQ0ODlhNzFjYzNjMDhjMjIxODlmNTdhM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxZGUxYmUzMjAxYzU3NzJhYjRmMWJlNmY3MWU3OGIxN2YyYjhjOGIzZTkyYTZmM2EwMzliZDkzOGExYjA3YjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjOTZhNjc4NDI3YzE1YjBkOGNiZGRiZmFhZTI1NmExMzVkYTdkYTAzZThhMDVlMmY1YmE5YTU0N2ZmY2I5ZTgifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/app-check.yml#L76-L77",
+          "version": "repo-lines-v1:sha256:98b54a0bd3110b6c51716b69ca6a05616309f90026cd6e54bc8f01d708f5c26e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTNkNGZkYTM0NzU0OTY4NmRhMTA4OTM5NzhjNzM1OTZmMjZjNmYzZDMyNDY2MjJkZGQ0NzAxNjUzMjJiNTMxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTNjZjgxM2Y0YjVmZjgwYzUzZjI4NDc2NzEwNTVkZTA2ZTA5OTFhYzQ2OGZjY2E1OWJkZTIyZmIwODg0MjY3OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmUyZTIzOTMzYjhhNjA0M2Y4NWMwYWQwZmQ5ZWQyNjk4MTUzMmM4NzcwNjRhNGFiMjA0ZjE3OTU3YWMyOWNjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzllNDAyZDgwYmE4MmRkZDhkZjQ0OGQ0NjhmNzE3ZmZhMWNmZTMxNmUzYzNhMmZlZDJiNmNhM2I2OGQwOTI1ZiJ9"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
@@ -293,6 +297,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

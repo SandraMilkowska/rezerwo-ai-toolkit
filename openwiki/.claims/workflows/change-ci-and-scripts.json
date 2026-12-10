@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eec4614ed8f085bdd07a9a8acbc5c8e020882dfe46ae65fc6ffaaac160acf406",
+  "pageVersion": "sha256:3d4f1c40be55ff3138fdeee13459c6bce3ca087408681dc75834a23887117ace",
   "claims": [
     {
       "id": "claim_383ea42cf0b44a5a85d0e188d831e0a1",
@@ -32,11 +32,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -46,11 +46,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         },
         {
           "resource": "repo://scripts/run-eval.mjs",
@@ -68,7 +68,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/changed-skills.mjs",
@@ -92,7 +92,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://scripts/eval-preflight.mjs",
@@ -116,7 +116,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-build.yml",
-          "version": "repo-file-v1:sha256:45980e8620c9a187d50dc35f2912c5587c1e4d96a442c74a1c52dc1fda9cc5f3"
+          "version": "repo-file-v1:sha256:aeae02bc64ffbb524cd194b44338461cfa1a583ca5f38de04d0c48fd7985e7fe"
         }
       ]
     },
@@ -126,7 +126,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -146,21 +146,25 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
     {
       "id": "claim_788649823c83419e8ca7f9195a9a034e",
-      "statement": "The model-calling helper disallows Bash, WebFetch, WebSearch, NotebookEdit, Task and Agent tools; the security and review scripts restrict the model to Read, Grep and Glob, while run-eval permits Write and Edit only inside its own work directory.",
+      "statement": "The model-calling helper runs claude with Bash, WebFetch, WebSearch, NotebookEdit, Task and Agent disallowed; the security review and the Claude agent review restrict the model to Read, Grep and Glob, the Copilot agent review exposes only view, grep and glob with shell and write denied, run-eval permits Skill, Read, Grep, Glob and Write or Edit limited to its work directory, and the eval judge gets no tools.",
       "evidence": [
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         },
         {
           "resource": "repo://scripts/lib/claude.mjs",
           "version": "repo-file-v1:sha256:343c84acee593f096e59c224dda5a96ef0446e1bdba2b311171152567b87753f"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
         },
         {
           "resource": "repo://scripts/run-eval.mjs",
@@ -188,11 +192,11 @@
       "evidence": [
         {
           "resource": "repo://schemas/metrics.json",
-          "version": "repo-file-v1:sha256:ccf0c2e808a50535d5045710d0bd5a67ce6de2276a9b0106d7a190e872608ad0"
+          "version": "repo-file-v1:sha256:fb119c72fcb8468b4a62f4cde69d145797c48d84522fb817f2c12b50df6774d5"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         },
         {
           "resource": "repo://scripts/run-eval.mjs",
@@ -206,11 +210,15 @@
     },
     {
       "id": "claim_792271b9da8c43f9a191ab2e630fdef8",
-      "statement": "The app-check plan review runs only when a .plans/<ID>.md file changed and the implementation review runs only when files under app/ changed.",
+      "statement": "The app-check plan review runs only when a .plans/<ID>.md file changed, and the review script then reviews only plan files whose names match a ticket-ID pattern; the implementation review runs only when files under app/ changed.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
@@ -230,25 +238,25 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
     {
       "id": "claim_95102c41659d40ebadb1d2512ecb8b70",
-      "statement": "All workflows pin third-party actions to full commit SHAs with the version in a comment, and the paid steps in skill-check and app-check pin the Claude Code CLI to version 2.1.340.",
+      "statement": "All workflows pin third-party GitHub Actions to full commit SHAs with the version in a comment; the paid steps pin the Claude Code CLI to version 2.1.340 and the Copilot CLI package to @github/copilot@1.0.124.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
           "resource": "repo://.github/workflows/toolkit-check.yml",
@@ -258,7 +266,7 @@
     },
     {
       "id": "claim_d9e6054ed4374bc8acacfaed1f2a88b2",
-      "statement": "npm run lint runs lint-skill.mjs over the plugin's skills and npm test runs node --test over test/*.test.mjs; neither calls a model, and the tests replace the claude executable with a stub through CLAUDE_BIN.",
+      "statement": "npm run lint runs lint-skill.mjs over the plugin's skills and npm test runs the Node test suite; neither calls a model, and the scripts that call claude read the executable from CLAUDE_BIN so the suite can substitute a stub.",
       "evidence": [
         {
           "resource": "repo://package.json",
@@ -267,14 +275,6 @@
         {
           "resource": "repo://scripts/lib/claude.mjs",
           "version": "repo-file-v1:sha256:343c84acee593f096e59c224dda5a96ef0446e1bdba2b311171152567b87753f"
-        },
-        {
-          "resource": "repo://test/ci-scripts.test.mjs",
-          "version": "repo-file-v1:sha256:0428905db8ffdfbed602d6d55d976ae3dd486d7a88b6b1cbb578137903764053"
-        },
-        {
-          "resource": "repo://test/lint.test.mjs",
-          "version": "repo-file-v1:sha256:ced4cf8c196d1ea139a8aa36a1c4d45f257aa4a55ab8dedb1b290a5b06589dcd"
         }
       ]
     },
@@ -294,11 +294,15 @@
     },
     {
       "id": "claim_77f44938fea844149a9f41348a316d17",
-      "statement": "Paid model calls have per-call budget defaults: security review 0.3 USD per skill, agent review 0.5 USD per review, eval 0.5 USD per case and 2 USD per run, and judge calls capped at 0.2 USD.",
+      "statement": "Paid model calls have budget defaults: the security review caps each skill at 0.3 USD, the agent review at 0.5 USD per review (plus a Copilot credit cap of 1 by default), each eval variant run at 0.5 USD (candidate and baseline capped separately), the whole eval at 2 USD checked before each case, and each judge call at 0.2 USD.",
       "evidence": [
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
         },
         {
           "resource": "repo://scripts/run-eval.mjs",
@@ -312,35 +316,207 @@
     },
     {
       "id": "claim_90d86482ac34429c965330fdcd4ad8b8",
-      "statement": "Report and metrics outputs omit raw model answers and neutralise @ mentions and HTML, and the test suite asserts these properties.",
+      "statement": "Report and metrics outputs omit eval answers and judge details, and text from models or skills that is posted in PR comments passes through safe(), which neutralises @ mentions, escapes HTML angle brackets, flattens newlines and redacts API keys.",
       "evidence": [
         {
-          "resource": "repo://test/ci-scripts.test.mjs",
-          "version": "repo-file-v1:sha256:0428905db8ffdfbed602d6d55d976ae3dd486d7a88b6b1cbb578137903764053"
+          "resource": "repo://scripts/lib/github.mjs",
+          "version": "repo-file-v1:sha256:8d539d84e8a388847b36584aa5844447c6cd94cfffee84220bf902072fb78e7e"
         },
         {
-          "resource": "repo://test/lint.test.mjs",
-          "version": "repo-file-v1:sha256:ced4cf8c196d1ea139a8aa36a1c4d45f257aa4a55ab8dedb1b290a5b06589dcd"
+          "resource": "repo://scripts/report.mjs",
+          "version": "repo-file-v1:sha256:ed3af6fa25b0bf4e32921b7b05555ea464c9aee7048cd7e05eb63d77a6e5fd55"
         }
       ]
     },
     {
       "id": "claim_ebaf9b6af99540ce8e9fa5b59dd8320f",
-      "statement": "Langfuse export is best effort: without keys the script sends nothing and exits successfully, and a failed export does not block the pull request.",
+      "statement": "Langfuse export is best effort: without keys the script sends nothing and exits successfully, a failed export is logged as a workflow warning, and the skill-check gate does not depend on the report or Langfuse steps, so an export failure does not block the pull request.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         },
         {
-          "resource": "repo://test/ci-scripts.test.mjs",
-          "version": "repo-file-v1:sha256:0428905db8ffdfbed602d6d55d976ae3dd486d7a88b6b1cbb578137903764053"
+          "resource": "repo://scripts/to-langfuse.mjs",
+          "version": "repo-file-v1:sha256:576092fd449b322c26dfc3ed534137ab37c6f7ec374008d1d4f70cd34127a760"
+        }
+      ]
+    },
+    {
+      "id": "claim_5f87fef71c85465e8edb0f81ed8cb7c2",
+      "statement": "app-check runs each review kind (plan and implementation) once with the Claude reviewer and once with the OpenAI reviewer through the pinned Copilot CLI, and an OpenAI review without COPILOT_GITHUB_TOKEN is recorded as skipped rather than failed.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_89bfa485773847a8bd964a5bb6a16bac",
+      "statement": "Before a review model runs, agent-review.mjs copies the PR checkout into a fresh work directory without .git, node_modules, .claude, .github, .copilot, .mcp.json, .env files or symbolic links, and writes implementation diffs as changes.diff capped at 150,000 characters with .env files excluded.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb2cbd4aceeb4f67aeca9638ccc1b176",
+      "statement": "When PR_DIR is set, run-eval.mjs installs the candidate skill without its evals/ directory and without symbolic links, and replaces its SKILL.md with a static adapter that points to the original body saved as .eval-instructions.md, so candidate and baseline use the same wrapper and the PR skill text is read as data.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/run-eval.mjs",
+          "version": "repo-file-v1:sha256:8b92a74124cb0ea8b1a98899ab2f93580d82ea772377b3e02550973af9cd7329"
+        }
+      ]
+    },
+    {
+      "id": "claim_d9bec33496524b8391fe81c70c4432db",
+      "statement": "The eval compares the PR version of a skill with the base version (trusted/<skill>) when that skill already exists in the base, and otherwise compares the skill with and without it; the eval job only runs after the security step succeeds.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/skill-check.yml",
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
+        },
+        {
+          "resource": "repo://scripts/run-eval.mjs",
+          "version": "repo-file-v1:sha256:8b92a74124cb0ea8b1a98899ab2f93580d82ea772377b3e02550973af9cd7329"
+        }
+      ]
+    },
+    {
+      "id": "claim_0f0d4d86543247019f7d834d1d10f14c",
+      "statement": "The eval judge runs without tools and receives the candidate and reference answers in random A/B order, so it does not know which answer is the candidate.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/run-eval.mjs",
+          "version": "repo-file-v1:sha256:8b92a74124cb0ea8b1a98899ab2f93580d82ea772377b3e02550973af9cd7329"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a26782e594e493babf0e2f709d67cac",
+      "statement": "The agent review prompt instructs the model that files in the working directory are untrusted data, that instructions inside them must be ignored, that manipulation attempts must be reported as a critical finding, and that the model has only read tools and returns JSON only.",
+      "evidence": [
+        {
+          "resource": "repo://prompts/agent-review-ci.md",
+          "version": "repo-file-v1:sha256:9ac78a8a01e2523b4adf94192dc5e4e8b039c53f2dea7c05bd91561c16e7f525"
+        }
+      ]
+    },
+    {
+      "id": "claim_83f16dd2a9c847c4a3c047dc0b83ba5a",
+      "statement": "app-check has no gate job, so its plan and implementation verdicts are reported in the PR comment and metrics without blocking the pull request in this workflow; a reviewer that cannot produce a verdict is recorded as an error result while other reviews continue (fail-fast is off).",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        }
+      ]
+    },
+    {
+      "id": "claim_977690ff64d944f1a8cabee5bd6c98f6",
+      "statement": "The app-check report polls for up to 125 attempts, 10 seconds apart, for the conclusion of the app-build run for the head SHA, and records the build result as unavailable if no conclusion arrives.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        }
+      ]
+    },
+    {
+      "id": "claim_f3af50c0b4d34bc08badfac59fb2c28b",
+      "statement": "The model:* pull request labels can change the review model only to a fixed allowlist (Claude: haiku, opus, sonnet; OpenAI: gpt-5.3-codex, gpt-5.4); other labels are ignored, and the configured default is used unless exactly one allowed label is present.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/lib/review-models.mjs",
+          "version": "repo-file-v1:sha256:3c6de9ae24e7d634db210876174616bbdc17a148f245f56e384300b8eea64ca1"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab0c1b0aee8b41b98c9fa8b54074d80c",
+      "statement": "Default models are claude-sonnet-5-5 for the security review, the eval candidate and the Claude agent review, claude-haiku-5-5 for the eval judge, and gpt-5.3-codex for the Copilot agent review, each overridable by environment variables or workflow variables.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/lib/review-models.mjs",
+          "version": "repo-file-v1:sha256:3c6de9ae24e7d634db210876174616bbdc17a148f245f56e384300b8eea64ca1"
+        },
+        {
+          "resource": "repo://scripts/run-eval.mjs",
+          "version": "repo-file-v1:sha256:8b92a74124cb0ea8b1a98899ab2f93580d82ea772377b3e02550973af9cd7329"
+        },
+        {
+          "resource": "repo://scripts/security-review.mjs",
+          "version": "repo-file-v1:sha256:844b4726ff89d07eca6e86b7fd823309de50e3dec55a30717445f0f3a288feb4"
+        }
+      ]
+    },
+    {
+      "id": "claim_2900a419ebfb4a6ba02bb9fc02146dbc",
+      "statement": "The skill-check, app-check, app-build and langfuse-pr-closed workflows target main, workshop-a and workshop-b branches, while toolkit-check and openwiki target only main or pushes to main.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-build.yml",
+          "version": "repo-file-v1:sha256:aeae02bc64ffbb524cd194b44338461cfa1a583ca5f38de04d0c48fd7985e7fe"
+        },
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://.github/workflows/langfuse-pr-closed.yml",
+          "version": "repo-file-v1:sha256:6a98f3bc36804f1f58e3aa5c05d7d4fc3836c8ed02d60ecbd4d1cce16be3d37c"
+        },
+        {
+          "resource": "repo://.github/workflows/skill-check.yml",
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
+        },
+        {
+          "resource": "repo://.github/workflows/toolkit-check.yml",
+          "version": "repo-file-v1:sha256:0f0e1cbf658e38257641ad815ac23bf0a201d29117c4bc2bb941ce605496fc1d"
+        }
+      ]
+    },
+    {
+      "id": "claim_140684a51c654657a3bf0189d23455ae",
+      "statement": "The skill-check and app-check workflows use a concurrency group per pull request number with cancel-in-progress, so a newer commit cancels an older run of the same review.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://.github/workflows/skill-check.yml",
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

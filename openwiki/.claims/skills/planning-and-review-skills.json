@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7af46dd8e55b53f36526b1b55296b1964bb9e0637c8ef98496caba8bd62bd0e2",
+  "pageVersion": "sha256:f62a71df1a7efe0cb840d27e895836c7553a63b3cfda0abe78f2aaa339047fe8",
   "claims": [
     {
       "id": "claim_bbe8e0787db1454986e17d92dceb6bb5",
@@ -130,7 +130,7 @@
       "evidence": [
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
@@ -140,7 +140,7 @@
       "evidence": [
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
@@ -154,13 +154,13 @@
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
     {
       "id": "claim_2c40c77a7d964fe48477c193485489e7",
-      "statement": "CI review calls run claude with --bare, --tools and --allowedTools limited to Read, Grep and Glob, --disallowedTools covering Bash, WebFetch, WebSearch, NotebookEdit, Task and Agent, and a JSON schema for structured output; the deny rules are passed both as a --settings argument and as a .claude/settings.json written into the review copy. The reviewer has no Write or Edit tool, so CI returns JSON and never creates a .plans review file.",
+      "statement": "Claude-reviewer CI calls run claude with --bare, --tools and --allowedTools limited to Read, Grep and Glob, --disallowedTools covering Bash, WebFetch, WebSearch, NotebookEdit, Task and Agent, and a JSON schema for structured output; the deny rules are passed as a --settings argument and written into the review copy's .claude/settings.json. The Claude reviewer has no Write or Edit tool, so it returns JSON and never creates a .plans review file.",
       "evidence": [
         {
           "resource": "repo://prompts/agent-review-ci.md",
@@ -168,11 +168,11 @@
         },
         {
           "resource": "repo://schemas/review-verdict.json",
-          "version": "repo-file-v1:sha256:19959dbdcb199487c9f0dfdf28656bd9a91ea196f4a4ad6f41b4d57c9307217f"
+          "version": "repo-file-v1:sha256:093327997c645635b74d310a8a6ae4fe72a92c56bf4b63ecd6869d66d584cd09"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         },
         {
           "resource": "repo://scripts/lib/claude.mjs",
@@ -190,11 +190,11 @@
       "evidence": [
         {
           "resource": "repo://schemas/review-verdict.json",
-          "version": "repo-file-v1:sha256:19959dbdcb199487c9f0dfdf28656bd9a91ea196f4a4ad6f41b4d57c9307217f"
+          "version": "repo-file-v1:sha256:093327997c645635b74d310a8a6ae4fe72a92c56bf4b63ecd6869d66d584cd09"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
@@ -210,21 +210,29 @@
     },
     {
       "id": "claim_5ad35b2fd2314c829e77b2ad4d52c494",
-      "statement": "The app-check workflow starts the plan-review job when a pull request changes a .plans/<name>.md file and the impl-review job when it changes a file under app/; both call scripts/agent-review.mjs from the base checkout (trusted/) against the PR checkout (pr/). The detect job skips only pull requests from the same repository on the openwiki/update branch, so the reviews also run for fork pull requests.",
+      "statement": "The app-check workflow's detect job marks a plan kind when a pull request changes a .plans/<name>.md file and an impl kind when it changes a file under app/; the review job is a matrix over those kinds and the two reviewers claude and openai, and both run scripts/agent-review.mjs from the base checkout (trusted/) against the PR checkout (pr/). The detect job skips only pull requests from the same repository on the openwiki/update branch, so the reviews also run for fork pull requests.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         }
       ]
     },
     {
       "id": "claim_bf868e21522842ea982038a8ec0a8583",
-      "statement": "Review defaults for CI runs are model claude-sonnet-5-5, a budget of REVIEW_BUDGET_USD (0.5 USD when unset), and a 600-second timeout per review.",
+      "statement": "Review model and budget defaults for CI are: the Claude reviewer uses REVIEW_MODEL (default claude-sonnet-5-5) and the Copilot reviewer uses REVIEW_MODEL_2 (default gpt-5.3-codex); a model: label on the pull request overrides the configured model when it matches exactly one known model for that reviewer. The Claude budget is REVIEW_BUDGET_USD (0.5 USD when unset) and each review has a 600-second timeout.",
       "evidence": [
         {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/review-models.mjs",
+          "version": "repo-file-v1:sha256:3c6de9ae24e7d634db210876174616bbdc17a148f245f56e384300b8eea64ca1"
         }
       ]
     },
@@ -266,21 +274,25 @@
       "evidence": [
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
     {
       "id": "claim_4ec064db41cc45c7940ade9097f323d7",
-      "statement": "The implementation-review and plan-review eval checks depend on the exact Markdown verdict line matching ^Verdict: (approve|changes needed|reject), so changing that line format breaks the eval even when the review content is correct, while the CI path uses the JSON schema and does not depend on that Markdown line.",
+      "statement": "The implementation-review eval checks depend on the exact Markdown verdict line matching ^Verdict: (approve|changes needed|reject), and the plan-review eval checks depend on ^Verdict: (ready|changes needed), so changing either line format breaks its eval even when the review content is correct; the CI path uses the JSON schema and does not depend on either Markdown line.",
       "evidence": [
         {
           "resource": "repo://plugins/rezerwo-skills/skills/rez-implementation-review/evals/cases.yaml",
           "version": "repo-file-v1:sha256:22d270a6ad5a021240989b755fb45f63520e9820a3e39f4b48a5cce756d7c6bb"
         },
         {
+          "resource": "repo://plugins/rezerwo-skills/skills/rez-plan-review/evals/cases.yaml",
+          "version": "repo-file-v1:sha256:083821641fb0c42ab49262bd1bb082c237317548f8a53652fd7ba4188c5a398a"
+        },
+        {
           "resource": "repo://schemas/review-verdict.json",
-          "version": "repo-file-v1:sha256:19959dbdcb199487c9f0dfdf28656bd9a91ea196f4a4ad6f41b4d57c9307217f"
+          "version": "repo-file-v1:sha256:093327997c645635b74d310a8a6ae4fe72a92c56bf4b63ecd6869d66d584cd09"
         }
       ]
     },
@@ -290,7 +302,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/skill-check.yml",
-          "version": "repo-file-v1:sha256:3deb214cd5f38c0138eb4939607c19dc63b43c810e0fb5dfb241f204c40ed572"
+          "version": "repo-file-v1:sha256:17c5a87cd6eee5b9539c7c5ad153dc57fdb83d70c8d8acbba92a4d21d3dc7242"
         }
       ]
     },
@@ -338,27 +350,67 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
         },
         {
           "resource": "repo://scripts/agent-review.mjs",
-          "version": "repo-file-v1:sha256:41db2a4af800c558d37d825f90372ea93eb894528378a81ca2106b91ec4b23f9"
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
         }
       ]
     },
     {
       "id": "claim_9f8e6f10a5bf465d83ee455010a2d8b9",
-      "statement": "The app-check report job downloads the plan-review and impl-review artifacts with merge-multiple into out/, and reads them as out/plan.json and out/impl.json when it builds the single PR comment.",
+      "statement": "Each review job uploads its JSON as an artifact named <kind>-<reviewer>-review and writes it as out/<kind>-<reviewer>.json; the report job downloads all *-review artifacts with merge-multiple into out/, and app-report.mjs reads out/plan-claude.json, out/plan-openai.json, out/impl-claude.json and out/impl-openai.json to build the single PR comment and metrics.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/app-check.yml",
-          "version": "repo-file-v1:sha256:547b56e7b05b17b01ac0bc357d8a94be3cd65c6690cb622c2627c5da592cfaec"
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/app-report.mjs",
+          "version": "repo-file-v1:sha256:6e8229e48298575c58ae86767d0736061b4120ea0958a71e23a17d7cc40458ca"
+        }
+      ]
+    },
+    {
+      "id": "claim_f43c4d43acaa464386d0c1b43cd2d68a",
+      "statement": "The openai reviewer runs the Copilot CLI in the review copy with read-only tools (view, grep, glob), denies shell, write and URL access, caps spend with REVIEW_COPILOT_MAX_CREDITS (default 1) so its cost is reported as premium requests or AI credits rather than USD, is skipped with verdict skipped when COPILOT_GITHUB_TOKEN is missing, and maps a reply with no schema-valid JSON verdict to error.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/app-check.yml",
+          "version": "repo-file-v1:sha256:057fe85e099383c75fa927affd61565c59d5a99dc3e611387fb60bb49d563762"
+        },
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ce47e2da7c04a6c94fd87dc1c842351",
+      "statement": "The review copy of the PR checkout excludes .git, node_modules, symbolic links, and the names .claude, .github, .copilot, .mcp.json and .env (or .env.*), and the diff given to the implementation review omits **/.env and **/.env.* files; the Claude path then writes its own .claude/settings.json with deny rules into the copy.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/agent-review.mjs",
+          "version": "repo-file-v1:sha256:8b9eb5cdc82779c17c0f7b1571020361c2323387bc403cf7893933a256402025"
+        },
+        {
+          "resource": "repo://scripts/lib/copilot-review.mjs",
+          "version": "repo-file-v1:sha256:f52617d8f9d6ba6153989ebe420373a40a04729f72fab73dd1c599cbac49f57d"
+        },
+        {
+          "resource": "repo://scripts/lib/sandbox.mjs",
+          "version": "repo-file-v1:sha256:a21c1bff24e6c1532729473086c20cd9b78c4de6de703b34cda723ad8a29344f"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-10T05:46:43.480Z"
+    "at": "2026-12-10T08:56:57.909Z"
   }
 }

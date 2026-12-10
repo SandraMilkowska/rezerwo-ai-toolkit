@@ -5,7 +5,7 @@ description: How the openwiki.yml GitHub Actions workflow classifies changes on 
 tags: [openwiki, ci, github-actions, generation, pull-request, langfuse, github-pages]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-a93685e987641a3295111897
     resource: repo://.github/workflows/app-check.yml
@@ -21,7 +21,11 @@ sources:
     resource: repo://scripts/openwiki/langfuse-preload.mjs
   - id: openwiki-source-94f6e774cd43fdd337a89129
     resource: repo://scripts/openwiki/node_modules/openwiki/dist/agent/prompts/code.js
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+  - id: openwiki-source-7ded7c949e597af0c3b329d6
+    resource: repo://scripts/openwiki/node_modules/openwiki/dist/agent/utils.js
+  - id: openwiki-source-df414d1da26ef6fd39f99d2b
+    resource: repo://scripts/openwiki/node_modules/openwiki/dist/generation/repository-run.js
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # OpenWiki Generation and Publication
@@ -127,7 +131,7 @@ Update mode is designed to rewrite only what changed. The generator keeps its st
 
 The two committed state files travel with the pull request, because the staging step adds everything under `openwiki/` except `INSTRUCTIONS.md`. Once the pull request is merged they become the baseline for the next run. They do not count toward the "content changed" decision.
 
-The recorded status controls whether an update can be skipped. An update that finds a clean working tree, no issues in the Claims checks, and only `openwiki/` or ignored changes since the recorded `gitHead` takes the no-op path and makes no model calls. An interrupted record never skips, so a run that follows an interrupted run always performs real work.
+The recorded status controls whether an update can be skipped. The Claims validation runs before the no-op decision, so a clean Git status cannot hide stale or unresolved grounding state. An update takes the no-op path only when the Claims check reports no issues, the page manifest covers every planned page, the recorded status is `complete`, the working tree has no meaningful changes, and any commits since the recorded `gitHead` touch only `openwiki/` or ignored paths. The no-op path makes no model calls and only refreshes the two committed state files. An explicitly requested output language that differs from the recorded one also forces real work. An interrupted record never skips, so a run that follows an interrupted run always performs real work.
 
 When the baseline is usable, the update plans only the pages affected by the changed source paths and carries the rest forward through the page manifest. When the recorded commit is unreadable (for example after a history rewrite or in a shallow clone), the affected pages keep their checkpoint and are reviewed again rather than trusted. These rules come from the `openwiki` 0.9.0 package; the committed state files above are the observable evidence of them.
 

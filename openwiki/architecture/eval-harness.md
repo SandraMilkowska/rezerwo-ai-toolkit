@@ -5,7 +5,7 @@ description: How scripts/run-eval.mjs evaluates a skill case by case against a b
 tags: [eval, skills, run-eval, judge, budget, sandbox, ci]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-10T05:46:43.480Z
+    at: 2026-12-10T08:56:57.909Z
 sources:
   - id: openwiki-source-b27de6cbc17c225c5a526564
     resource: repo://.github/workflows/skill-check.yml
@@ -33,7 +33,7 @@ sources:
     resource: repo://test/ci-scripts.test.mjs
   - id: openwiki-source-eb634a8f92d7eeddb3b37838
     resource: repo://test/leak-probe.mjs
-generated: { by: "openwiki/0.9.0", at: "2026-12-10T05:46:43.480Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-10T08:56:57.909Z" }
 ---
 
 # Skill Eval Harness (run-eval.mjs)
@@ -90,7 +90,7 @@ A case may list `with_skills`, the names of other skills from this repository's 
 
 `prepareWorkspace` builds a fresh directory for every variant run, and a separate one for every judge call. The steps are:
 
-1. Copy the fixture (`fixtures/<case.fixture>`, in practice `mini-app`) recursively, skipping symbolic links. The fixture is input only: a directory with the mini-app code, tickets, decisions, acceptance criteria, and a `patches/` directory.
+1. Copy the case's fixture (`fixtures/<case.fixture>`) recursively, skipping symbolic links. The fixture is input only. The current evals run on the `mini-app` fixture; its contents are not described on this page.
 2. If the case has a `setup` value, apply `patches/<setup>.patch` with `git apply` and save the same patch as `changes.diff` in the workspace root.
 3. Remove `patches/` and `.claude/` from the workspace, so the agent sees neither the patch library nor any project configuration from the fixture.
 4. For `output: "@diff"` only, take a baseline snapshot (see below).
@@ -200,7 +200,7 @@ Within a case, the limits are per call:
 
 The agent calls also have a 300-second default timeout in `runClaude`, after which the child process gets `SIGTERM`. The judge has its own 120-second timeout. Each variant's `costUsd` and token usage come from the final `result` event of the run. The judge's cost is added to the run total but is not part of either variant's cost.
 
-In CI, the eval step sets `EVAL_BUDGET_USD` from the repository variable with a default of 2, and the `eval` job loops over the changed skills, running one `run-eval.mjs` invocation per skill, under a 30-minute job timeout. Each invocation has its own spend counter.
+In CI, the eval step sets `EVAL_BUDGET_USD` and `EVAL_CASE_BUDGET_USD` from the repository variables `vars.EVAL_BUDGET_USD` and `vars.EVAL_CASE_BUDGET_USD`, with defaults of 2 and 0.5. The `eval` job loops over the changed skills, running one `run-eval.mjs` invocation per skill, under a 30-minute job timeout. Each invocation has its own spend counter.
 
 ## Isolation and tool permissions
 
@@ -226,13 +226,16 @@ The workflow is `.github/workflows/skill-check.yml`. It runs on `pull_request_ta
 
 The `report` job runs with `always()` after `lint`, `security` and `eval`. It builds one PR comment from the lint, security and eval JSON files and upserts it by a hidden marker, replacing the previous bot comment body. An eval section from an earlier commit is therefore not kept. The comment includes the eval section only when the current run produced eval results; otherwise it shows the preflight errors or a message that the eval was skipped. The `gate` job requires only lint and security to succeed.
 
+The following diagram shows how the CI eval job and report job are wired around the harness.
+
 ```mermaid
 flowchart LR
   P[PR opened, updated or reopened] --> D[detect: changed skills]
   D --> LS[lint and security]
   D --> PF[eval job: eval-preflight]
   LS --> G[gate: lint and security]
-  PF --> S{security succeeded?}
+  PF -- fails --> PE[errors in eval-errors.txt, no model step]
+  PF -- passes --> S{security succeeded?}
   S -- no --> SK[eval step skipped]
   S -- yes --> B{trusted skill SKILL.md exists?}
   B -- yes --> RB[run-eval with --baseline trusted skill]
